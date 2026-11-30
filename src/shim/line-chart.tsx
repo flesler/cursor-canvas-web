@@ -18,31 +18,25 @@ export function LineChart({
   yMax,
   referenceLines,
   style,
-  extra,
-  smooth: legacySmooth,
   ...rest
 }: LineChartProps) {
-  const smooth = extra?.smooth ?? legacySmooth
   const seriesColor = useSeriesColor()
   const chartColors = useChartColorProps()
   const data = reshapeLineChartData(categories, series)
   const mantineSeries = toMantineSeries(series, seriesColor)
-  const stacked = Boolean(fill && extra?.stacked)
   const axis = valueAxisChartProps({
     beginAtZero,
     yMin,
     yMax,
     referenceLines,
     horizontal: false,
-    stacked,
-    valueAxis: extra?.valueAxis,
   })
   const common = {
     h: height,
     data,
     dataKey: 'category',
     series: mantineSeries,
-    curveType: (smooth ? 'monotone' : 'linear') as LineChartCurveType,
+    curveType: 'linear' as LineChartCurveType,
     withLegend: series.length > 1,
     legendProps: CHART_LEGEND_PROPS,
     valueFormatter: valueFormatter(valueSuffix, valuePrefix),
@@ -60,7 +54,7 @@ export function LineChart({
   return (
     <div {...rest} style={{ width: '100%' }}>
       {fill ? (
-        <AreaChart {...common} style={style} type={stacked ? 'stacked' : 'default'} />
+        <AreaChart {...common} style={style} />
       ) : (
         <MantineLineChart {...common} style={style} />
       )}

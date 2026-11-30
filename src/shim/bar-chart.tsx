@@ -18,7 +18,6 @@ export function BarChart({
   yMax,
   referenceLines,
   style,
-  extra,
   ...rest
 }: BarChartProps) {
   const seriesColor = useSeriesColor()
@@ -37,7 +36,6 @@ export function BarChart({
     horizontal,
     stacked,
     normalized,
-    valueAxis: extra?.valueAxis,
   })
   const withBarValueLabel =
     !stacked &&
@@ -65,7 +63,7 @@ export function BarChart({
           }
           : {})}
         {...(horizontal
-          ? horizontalBarProps(extra?.categoryAxis?.width, withBarValueLabel)
+          ? horizontalBarProps(withBarValueLabel)
           : withBarValueLabel
             ? verticalBarLabelProps()
             : {})}

@@ -43,7 +43,7 @@ export function IconButton({
       size={size === 'sm' ? 'sm' : 'md'}
       color="gray"
       title={title}
-      aria-label={title}
+      aria-label={rest['aria-label'] ?? title}
       style={style}
     >
       {children}

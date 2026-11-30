@@ -79,11 +79,6 @@ export { BarChart } from './bar-chart'
 export { LineChart } from './line-chart'
 export { PieChart } from './pie-chart'
 export type {
-  CanvasBarChartExtra,
-  CanvasChartExtra,
-  CanvasChartScale,
-  CanvasChartValueAxisExtra,
-  CanvasLineChartExtra,
   ChartDataPoint,
   ChartReferenceLine,
   ChartSeries,

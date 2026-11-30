@@ -28,10 +28,11 @@ into the IDE-managed canvases folder so it renders in Cursor too.
   must also compile/render unchanged in the IDE — match tone vocabularies
   (`StatTone`, `PillTone`, `CalloutTone`, `ChartTone`, `Text` tones). Do not
   invent exports (e.g. a generic `Tone`) that the real SDK lacks.
-- **Superset** (web shim only): `src/superset/` — chart fields under `extra`
-  (`chart-extra.d.ts`); native host attrs via `DomForwardProps` in
-  `shim-props.d.ts`. IDE ignores both at typecheck. Maintainers adding superset:
-  see [`COMPAT.md`](./COMPAT.md#superset). **open-canvas verify / export:** use the
+- **Superset** (web shim only): native host attrs via `DomForwardProps` in
+  `src/superset/shim-props.d.ts` (`className`, `title`, `aria-*`, `data-*`, …).
+  The IDE typechecks the SDK and does not apply those attrs. Chart knobs the
+  SDK lacks are a direct `@mantine/charts` / `recharts` import, not a shim prop.
+  See [`COMPAT.md`](./COMPAT.md#superset). **open-canvas verify / export:** use the
   [**open-canvas** skill](~/.claude/skills/open-canvas/SKILL.md) and
   `open-canvas vendor-path` — not this file.
 - All adaptation lives under `src/shim/` behind the `cursor-canvas.tsx` barrel

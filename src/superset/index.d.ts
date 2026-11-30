@@ -1,51 +1,14 @@
 /**
- * `cursor/canvas` typings for this shim: the vendored Cursor SDK plus superset
- * features. Local exports below override the SDK's same-named exports.
- *
- * Superset-only chart fields use `extra`. Native DOM attrs on components use
- * `DomForwardProps` in `shim-props.d.ts` (web shim; IDE ignores unknown attrs).
+ * `cursor/canvas` typings for this shim: the vendored Cursor SDK plus native
+ * host attrs (`className`, `title`, `id`, `role`, `aria-*`, `data-*`, …) via
+ * `DomForwardProps`. The IDE typechecks the SDK only and drops these attrs.
+ * Chart knobs the SDK lacks belong on `@mantine/charts` / `recharts`.
  */
 import type { JSX } from 'react'
 
 export * from '../vendor/canvas-sdk/index.js'
-export type * from './chart-extra.js'
 
-import type {
-  BarChartProps,
-  ButtonProps,
-  CalloutProps,
-  CardBodyProps,
-  CardHeaderProps,
-  CardProps,
-  CheckboxProps,
-  CodeProps,
-  CollapsibleSectionProps,
-  DiffStatsProps,
-  DiffViewProps,
-  DividerProps,
-  GridProps,
-  H1Props,
-  H2Props,
-  H3Props,
-  IconButtonProps,
-  LineChartProps,
-  LinkProps,
-  PieChartProps,
-  PillProps,
-  RowProps,
-  SelectProps,
-  StackProps,
-  StatProps,
-  SwatchProps,
-  TableProps,
-  TextAreaProps,
-  TextInputProps,
-  TextProps,
-  TodoListCardProps,
-  TodoListProps,
-  ToggleProps,
-  UsageBarProps,
-} from './shim-props.js'
+import type { BarChartProps, ButtonProps, CalloutProps, CardBodyProps, CardHeaderProps, CardProps, CheckboxProps, CodeProps, CollapsibleSectionProps, DiffStatsProps, DiffViewProps, DividerProps, GridProps, H1Props, H2Props, H3Props, IconButtonProps, LineChartProps, LinkProps, PieChartProps, PillProps, RowProps, SelectProps, StackProps, StatProps, SwatchProps, TableProps, TextAreaProps, TextInputProps, TextProps, TodoListCardProps, TodoListProps, ToggleProps, UsageBarProps } from './shim-props.js'
 
 export type {
   BarChartProps,

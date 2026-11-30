@@ -42,7 +42,7 @@ Published npm **types** resolve to `src/superset/index.d.ts`: the vendored SDK p
 |---|---|---|
 |`useCanvasState`|`.canvas.data.json` sidecar|`localStorage`|
 |`useCanvasAction`|IDE dispatch|no-op (dev log)|
-|Charts|Pure SVG|Mantine + Recharts; [superset](#superset) `extra` on bar/line charts|
+|Charts|Pure SVG|Mantine + Recharts. Knobs the SDK lacks are a direct library import, not a shim prop|
 |`DiffView` syntax|Shiki per-line tokens|Plain text (`path`/`language` ignored for color; diff chrome unchanged)|
 |Host theme SSE / workbench overrides|live host|Mantine light/dark only|
 |`useHostTheme().chart`|Not in public `hooks.d.ts` today; some canvases use `theme.chart.palette.*` at runtime|`{ palette: chartPalette, sequence: chartColorSequence }`|
@@ -53,24 +53,14 @@ Published npm **types** resolve to `src/superset/index.d.ts`: the vendored SDK p
 
 ## Superset
 
-Features beyond the IDE SDK. A canvas using them still renders in Cursor, minus the extras.
+The only web-only props on `cursor/canvas` components are native host attributes. A canvas that uses them still opens in Cursor; the IDE typechecks the SDK and does not apply the attributes. For a file that must style the same in both places, put `className` on a real element (`<div className="…">`).
 
-- **Typings:** `src/superset/index.d.ts` re-exports the vendored SDK (`export *`) and overrides only the components it extends; local exports win over the star export. open-canvas points `cursor/canvas` at this file (npm `types` and package export map). In this repo, `tsconfig` paths map `cursor/canvas` to `src/shim/cursor-canvas.tsx`, which re-exports the same widened component prop types from `src/superset/shim-props.d.ts`.
-- **Props on SDK components** go under `extra`, which the IDE ignores. Never add superset props at the top level: they could collide with a future SDK prop. (`LineChart` `smooth` is a deprecated top-level alias for `extra.smooth`.)
-- **Native DOM attrs** (`aria-*`, `data-*`, `id`, `className`, …) on primitives are a web-shim superset via `DomForwardProps` in `shim-props.d.ts`. The shim forwards them to the rendered host (Mantine root, or a wrapper `div`/`span` for charts). The IDE still typechecks against the vendored SDK only; extra attrs are ignored there. Conflicting host keys (`Toggle` `size`, `IconButton` `color`, form `defaultValue`/`defaultChecked`) stay SDK-owned.
-
-|Component|`extra` fields|
-|---|---|
-|`BarChart`|`valueAxis` (Recharts value-axis passthrough: `scale`, `domain`, …), `categoryAxis.width` (horizontal label column)|
-|`LineChart`|`valueAxis`, `smooth`, `stacked` (with `fill`)|
-
-To add one:
-
-1. Declare the shape in `src/superset/<area>-extra.d.ts` and re-export it from `index.d.ts`.
-2. In `index.d.ts`, override the component's props type and function declaration with `extra?: …`.
-3. Implement it in the shim component (it reads its prop types from `src/superset/`), and add a behavior test.
-4. Add the new field to `src/test/superset-contract.ts`.
+- **Typings:** `src/superset/index.d.ts` re-exports the vendored SDK (`export *`) and overrides component props with `DomForwardProps` in `shim-props.d.ts`. npm `types` points here. In this repo, `tsconfig` paths map `cursor/canvas` to `src/shim/cursor-canvas.tsx`, which re-exports the same props.
+- **Host attrs:** `className`, `id`, `title`, `role`, `hidden`, `tabIndex`, `lang`, `dir`, `aria-*`, `data-*`, and other non-conflicting attrs from `ComponentPropsWithoutRef` on the host tag. The shim forwards them to the Mantine root, or to a wrapper `div`/`span` for charts. Conflicting host keys (`Toggle` `size`, `IconButton` `color`, form `defaultValue`/`defaultChecked`, and any key the SDK already owns such as `style`) stay SDK-owned.
+- Chart knobs the SDK does not declare are a direct `@mantine/charts` or `recharts` import.
 
 ## open-canvas
 
-Point dependency at this fork, alias `cursor/canvas` to the package (no `cursor-canvas-entry` wrapper). Copy vendored types from `@flesler/cursor-canvas-web/canvas-sdk` into the skill bundle as `assets/sdk/*.d.ts`. Run `open-canvas verify` and optional `CANVAS_CONTRACT_FIXTURES` via open-canvas `test:contract`.
+Point dependency at this fork, alias `cursor/canvas` to the package (no `cursor-canvas-entry` wrapper). Copy vendored types from `@flesler/cursor-canvas-web/canvas-sdk` into the skill bundle as `assets/sdk/*.d.ts`.
+
+`open-canvas verify` maps `cursor/canvas` to `src/superset/index.d.ts`. Run `open-canvas verify` and optional `CANVAS_CONTRACT_FIXTURES` via open-canvas `test:contract`.

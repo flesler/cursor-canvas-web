@@ -49,13 +49,12 @@ describe('horizontalBarProps', () => {
     expect(horizontalBarProps().gridAxis).toBe('y')
   })
 
-  it('widens the category axis with extra.categoryAxis.width', () => {
+  it('uses a fixed category-axis width', () => {
     expect(horizontalBarProps().yAxisProps.width).toBe(96)
-    expect(horizontalBarProps(200).yAxisProps.width).toBe(200)
   })
 
   it('leaves room for value labels past the bar end', () => {
-    expect(horizontalBarProps(96, false).barChartProps.margin.right).toBe(32)
-    expect(horizontalBarProps(96, true).barChartProps.margin.right).toBe(48)
+    expect(horizontalBarProps(false).barChartProps.margin.right).toBe(32)
+    expect(horizontalBarProps(true).barChartProps.margin.right).toBe(48)
   })
 })
