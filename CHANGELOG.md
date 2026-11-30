@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.8.0]
+
+#### 2026-11-30
+
+- Host attributes (`className`, `data-*`, `title`, `aria-*`, and the rest of the host tag) are part of `cursor/canvas` component props and render on the root. Form controls keep `aria-*`, `id`, and input attributes on the control.
+- Chart knobs the SDK does not declare are a direct `@mantine/charts` or `recharts` import.
+
 ## [1.7.0] — 2026-11-15
 
 - Superset `DomForwardProps`: native host attrs on primitives (`aria-*`, `data-*`, `id`, …); shim forwards to Mantine or wrapper hosts; bar/line charts use an outer `div` for DOM attrs.
