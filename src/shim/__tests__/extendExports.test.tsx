@@ -1,6 +1,7 @@
 import { fireEvent, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import * as extend from '../../extend'
+import * as format from '../../extend/format'
 import { renderWithProvider } from '../../test/render'
 import { BarChart } from '../bar-chart'
 import * as chartShared from '../chart-shared'
@@ -48,7 +49,7 @@ function probeHooks(scheme: 'light' | 'dark'): Probe {
 
 describe('@flesler/cursor-canvas-web/extend', () => {
   it('re-exports the same values the wrappers import', () => {
-    const sources: Record<string, unknown>[] = [chartShared, theme, useTokens, pieChart]
+    const sources: Record<string, unknown>[] = [chartShared, theme, useTokens, pieChart, format]
     const runtime = Object.entries(extend)
     expect(runtime.length).toBeGreaterThan(0)
     for (const [name, value] of runtime) {

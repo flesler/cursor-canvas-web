@@ -82,3 +82,20 @@ export {
   /** Pie legend: one row per slice with its percent of the total, hover highlights a slice. */
   PieChartLegend,
 } from '../shim/pie-chart'
+
+export {
+  /** Ratio → percent: `pct(0.123)` → `'12.3%'`. */
+  pct,
+  /** Ratio difference → signed percentage points: `pctDelta(0.023)` → `'+2.3 pp'`. */
+  pctDelta,
+  /** Short magnitude: `1234` → `'1.2k'`, `3_400_000` → `'3.4M'`. */
+  compactNumber,
+  /** Human duration from ms (or `unit`): `'39 min'`, `'1.1 h'`, `'2.3 d'`. */
+  duration,
+  /** `'2026-11-30'` → `'Nov 30, 2026'` in every time zone (no UTC off-by-one). */
+  formatIsoDate,
+  /** `YYYY-MM-DD` of a timestamp's local day in an IANA time zone, for grouping by day. */
+  dayKey,
+} from './format'
+
+export type { DurationUnit } from './format'
