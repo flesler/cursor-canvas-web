@@ -1,5 +1,9 @@
 # Changelog
 
+## [Unreleased]
+
+- `LineChart` point labels match the IDE: off unless `showValues` is set, never past 20 categories, and drawn at 12px centered above each point with room at the chart's top and right edges. They used to default on and use Mantine's 8px, offset label, so a plain `LineChart` failed `open-canvas check`.
+
 ## [2.0.0]
 
 #### 2026-12-02
