@@ -27,6 +27,7 @@
     "dist",
     "src/shim",
     "src/runtime",
+    "src/extend",
     "src/vendor",
     "src/superset"
   ],
