@@ -1,0 +1,4 @@
+{
+  "extends": "./tsconfig.json",
+  "exclude": ["src/shim/__tests__/minimalProps.test.tsx"]
+}

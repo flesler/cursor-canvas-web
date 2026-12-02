@@ -20,22 +20,34 @@ for arg in "$@"; do
 	esac
 done
 
-WORKDIR="$(mktemp -d)"
-trap 'rm -rf "$WORKDIR"' EXIT
+WORKDIR="$REPO/.cursor/canvases/out/screenshots"
+rm -rf "$WORKDIR"
+mkdir -p "$WORKDIR"
 
 echo "test-demo-screenshots: render current tree → $WORKDIR"
 bash "$REPO/scripts/render-demo-screenshots.sh" "$WORKDIR"
 
-if python3 "$REPO/scripts/compare-demo-screenshots.py" "$BASELINE" "$WORKDIR"; then
+compare() {
+	npx --prefix "$REPO" tsx "$REPO/scripts/compare-demo-screenshots.ts" "$BASELINE" "$WORKDIR"
+}
+
+status=0
+compare || status=$?
+if [[ "$status" -eq 0 ]]; then
 	echo "test-demo-screenshots: matches docs/"
 	exit 0
+fi
+if [[ "$status" -ne 1 ]]; then
+	echo "test-demo-screenshots: could not compare (exit $status)" >&2
+	exit "$status"
 fi
 
 if [[ "$UPDATE" -eq 1 ]]; then
 	echo "test-demo-screenshots: --update → docs/"
 	cp -f "$WORKDIR/demo-light.png" "$BASELINE/demo-light.png"
 	cp -f "$WORKDIR/demo-dark.png" "$BASELINE/demo-dark.png"
-	python3 "$REPO/scripts/compare-demo-screenshots.py" "$BASELINE" "$WORKDIR"
+	npx --prefix "$REPO" tsx "$REPO/scripts/compare-demo-screenshots.ts" --record "$BASELINE"
+	compare
 	echo "test-demo-screenshots: docs/ updated"
 	exit 0
 fi

@@ -29,5 +29,6 @@ if [[ ! -f "$CANVAS_SKILL" ]]; then
 fi
 mkdir -p "$(dirname "$SKILL_REF")"
 cp "$CANVAS_SKILL" "$SKILL_REF"
-npm run patch:vendor-paths --silent
+CANVAS_SDK_SOURCE="$SRC" npm run patch:vendor-paths --silent
+npm run sdk:api --silent
 echo "Synced from $SRC"

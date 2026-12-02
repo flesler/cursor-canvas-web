@@ -74,7 +74,8 @@ tsc --noEmit
 
 echo "test-render-compat: typecheck + smoke with HEAD SDK snapshot + current shim"
 install_vendor_from "$HEAD_VENDOR"
-npm run typecheck
+# minimalProps pins the synced snapshot's required props, so it only typechecks against that one.
+npx tsc --noEmit -p tsconfig.render-compat.json
 npm test
 
 echo "test-render-compat: ok"

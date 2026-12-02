@@ -52,6 +52,10 @@ function main(): void {
   manifest.syncedAt = new Date().toISOString().slice(0, 10)
   manifest.sdkSource = manifest.sdkSource ?? '~/.cursor/skills-cursor/canvas/sdk'
   manifest.contentHash = contentHash
+  const source = process.env.CANVAS_SDK_SOURCE
+  if (source) {
+    manifest.sourceHash = hashCanvasSdkTree(source)
+  }
   fs.writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`)
 
   console.error(`patch-vendor-paths: contentHash=${contentHash}`)
