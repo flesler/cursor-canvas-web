@@ -130,8 +130,7 @@ The shim implements the **full public `cursor/canvas` surface**:
   and `spacing` (see `COMPAT.md` for IDE vs web)
 
 Known fidelity gaps (behavior is reproduced, not the exact renderer):
-`DiffView` skips IDE Shiki highlighting (plain-text lines; gutters/backgrounds
-stay). Charts use Recharts instead of inline SVG; `useCanvasAction` is a
+Charts use Recharts instead of inline SVG; `useCanvasAction` is a
 no-op on the web (IDE-only). Styling approximates the Cursor theme rather than
 matching it pixel-for-pixel.
 

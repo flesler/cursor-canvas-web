@@ -75,7 +75,7 @@ export function PieChartLegend({ items, onHighlight }: {
   )
 }
 
-export function PieChart({ data, size = 200, donut, style, ...rest }: PieChartProps) {
+export function PieChart({ data = [], size = 200, donut, style, ...rest }: PieChartProps) {
   const [highlighted, setHighlighted] = useState<string | null>(null)
   const seriesColor = useSeriesColor()
   const mantineData = data.map((point, index) => ({

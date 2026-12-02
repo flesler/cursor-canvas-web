@@ -4,8 +4,8 @@ import type { BarChartProps } from '../superset/index'
 import { barValueLabelProps, CHART_LEGEND_PROPS, CHART_LEGEND_STYLES, CHART_TOOLTIP_PROPS, defaultShowBarValues, horizontalBarProps, horizontalBarValueLabelProps, reshapeLineChartData, toMantineSeries, useChartColorProps, useSeriesColor, valueAxisChartProps, valueFormatter, verticalBarLabelProps, withPerCategoryBarColors } from './chart-shared'
 
 export function BarChart({
-  categories,
-  series,
+  categories = [],
+  series = [],
   height = 240,
   stacked,
   horizontal,

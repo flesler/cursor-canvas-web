@@ -5,6 +5,8 @@
 - New web-only subpath `@flesler/cursor-canvas-web/extend`: chart wrapper internals (tone colors, series sequences, `useHostTheme`, legend/tooltip/axis helpers, `PieChartLegend`) so a copied wrapper keeps the SDK look. A canvas that imports it cannot be exported to the IDE.
 - `/extend` formatting helpers: `pct`, `pctDelta`, `compactNumber`, `duration`, `formatIsoDate` (no UTC off-by-one for `YYYY-MM-DD`), and `dayKey` (local day in an IANA time zone).
 - `/extend` chart helpers for ejected wrappers: `horizontalBarProps(withValueLabel, { labelWidth })` widens the category axis so long labels fit, and `staggerReferenceLines(lines, minGap?)` moves labels of close reference lines to different corners. SDK charts render unchanged.
+- Synced the Cursor canvas SDK snapshot (Dec 2): data props such as `categories`, `series`, `data`, `lines`, `options`, `todos`, `headers`, `rows`, and DAG `nodes`/`edges` are optional, and the shim renders them as empty when omitted. `DiffView` no longer highlights syntax in the IDE either, so plain text is no longer a web-only gap. `resolveTheme` accepts `unknown`.
+- `sync:sdk` strips source-map footers with `perl` instead of `sed -i -e`, which left `*.d.ts-e` copies on macOS.
 - Demo canvas: the DAG `<svg>` sets `height: auto` in `style` instead of `height="auto"` (not an SVG length), removing the Chrome console error with identical rendering. Smoke test checks every svg `width`/`height` is a valid length.
 
 ## [1.8.0]

@@ -5,8 +5,8 @@ import type { LineChartProps } from '../superset/index'
 import { CHART_LEGEND_PROPS, CHART_LEGEND_STYLES, CHART_TOOLTIP_PROPS, reshapeLineChartData, toMantineSeries, useChartColorProps, useSeriesColor, valueAxisChartProps, valueFormatter } from './chart-shared'
 
 export function LineChart({
-  categories,
-  series,
+  categories = [],
+  series = [],
   height = 240,
   fill,
   valueSuffix,

@@ -49,7 +49,7 @@ export function DiffStats({
 }
 
 export function DiffView({
-  lines,
+  lines = [],
   showLineNumbers = true,
   coloredLineNumbers = true,
   showAccentStrip = true,

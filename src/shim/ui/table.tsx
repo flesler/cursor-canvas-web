@@ -11,8 +11,8 @@ const ROW_TONE_BG: Record<TableRowTone, string> = {
 }
 
 export function Table({
-  headers,
-  rows,
+  headers = [],
+  rows = [],
   columnAlign,
   rowTone,
   framed = true,

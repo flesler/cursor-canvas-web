@@ -54,7 +54,7 @@ function StatusIcon({ status }: { status: TodoStatus }) {
 }
 
 export function TodoList({
-  todos,
+  todos = [],
   dimmedTodoIds,
   onTodoClick,
   style,
@@ -104,7 +104,7 @@ export function TodoList({
 }
 
 export function TodoListCard({
-  todos,
+  todos = [],
   dimmedTodoIds,
   defaultExpanded = false,
   onTodoClick,

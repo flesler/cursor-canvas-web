@@ -18,8 +18,8 @@ import type { DAGLayoutEdge, DAGLayoutNode, DAGLayoutOptions, DAGLayoutRank, DAG
 
 export function computeDAGLayout(options: DAGLayoutOptions): DAGLayoutResult {
   const {
-    nodes,
-    edges,
+    nodes = [],
+    edges = [],
     direction = 'vertical',
     nodeWidth = 160,
     nodeHeight = 40,

@@ -43,7 +43,6 @@ Published npm **types** resolve to `src/superset/index.d.ts`: the vendored SDK p
 |`useCanvasState`|`.canvas.data.json` sidecar|`localStorage`|
 |`useCanvasAction`|IDE dispatch|no-op (dev log)|
 |Charts|Pure SVG|Mantine + Recharts. Knobs the SDK lacks are a direct library import, not a shim prop|
-|`DiffView` syntax|Shiki per-line tokens|Plain text (`path`/`language` ignored for color; diff chrome unchanged)|
 |Host theme SSE / workbench overrides|live host|Mantine light/dark only|
 |`useHostTheme().chart`|Not in public `hooks.d.ts` today; some canvases use `theme.chart.palette.*` at runtime|`{ palette: chartPalette, sequence: chartColorSequence }`|
 |`useHostTheme().radius` / `.typography` / `.spacing`|Declared in `theme.d.ts`, not on `CanvasHostTheme` in `hooks.d.ts`|Exposed for canvases that read layout tokens from the theme hook|

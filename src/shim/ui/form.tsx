@@ -48,7 +48,7 @@ function splitHostAttrs(rest: object): {
 export function Select({
   value,
   onChange,
-  options,
+  options = [],
   placeholder,
   disabled,
   style,
