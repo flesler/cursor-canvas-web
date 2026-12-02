@@ -3,6 +3,7 @@
  */
 import type { ChartReferenceLineProps } from '@mantine/charts'
 import type { LegendProps, XAxisProps, YAxisProps } from 'recharts'
+import { Label } from 'recharts'
 import type { BarChartProps } from '../superset/index'
 import { toneHex } from './theme'
 import { useHostTheme } from './use-tokens'
@@ -47,10 +48,10 @@ export function useSeriesColor(): (
     tone ? toneHex[tone] : sequence[index % sequence.length]
 }
 
-export function useChartColorProps(): { textColor: string; barLabelColor: string } {
+export function useChartColorProps(): { textColor: string; barLabelColor: string; surfaceColor: string } {
   const theme = useHostTheme()
   const text = theme.text.primary
-  return { textColor: text, barLabelColor: text }
+  return { textColor: text, barLabelColor: text, surfaceColor: theme.bg.editor }
 }
 
 /**
@@ -103,6 +104,42 @@ export function mantineReferenceLines(
   }))
 }
 
+/**
+ * The IDE draws each reference label as a chip on the editor background at the line's end,
+ * so it stays readable over the data; Mantine draws bare text at the line's start.
+ */
+function withLabelChips(lines: ChartReferenceLineProps[] | undefined, surface: string): ChartReferenceLineProps[] | undefined {
+  return lines?.map(({ label, ...line }) => (label
+    ? {
+      ...line,
+      children: <Label content={({ viewBox }) => <ReferenceLabelChip viewBox={viewBox} text={label} color={String(line.color)} surface={surface} vertical={line.x !== undefined} />} />,
+    }
+    : line))
+}
+
+function ReferenceLabelChip({ viewBox, text, color, surface, vertical }: {
+  viewBox?: unknown;
+  text: string;
+  color: string;
+  surface: string;
+  vertical: boolean
+}) {
+  const box = viewBox as { x?: number; y?: number; width?: number } | undefined
+  if (box?.x === undefined || box.y === undefined) {
+    return null
+  }
+  const x = vertical ? box.x : box.x + (box.width ?? 0)
+  // A line near the top of the plot has no room for the chip above it; draw it below instead.
+  const y = vertical ? Math.max(box.y - 2, 12) : box.y >= 14 ? box.y - 3 : box.y + 13
+  const width = 6.5 * text.length + 8
+  return (
+    <g>
+      <rect x={vertical ? x - width / 2 : x - width} y={y - 11} width={width} height={14} rx={2} fill={surface} />
+      <text x={x} y={y} textAnchor={vertical ? 'middle' : 'end'} fill={color} fontSize={12} fontWeight={500}>{text}</text>
+    </g>
+  )
+}
+
 type ValueAxisProps = Pick<
   BarChartProps,
   'beginAtZero' | 'yMin' | 'yMax' | 'referenceLines'
@@ -118,10 +155,13 @@ export function valueAxisChartProps(
   opts: ValueAxisProps & {
     horizontal?: boolean;
     stacked?: boolean;
-    normalized?: boolean
+    normalized?: boolean;
+    /** Background for the IDE's reference label chips; omit for Mantine's bare labels. */
+    labelSurface?: string
   },
 ): AxisChartProps {
-  const ref = mantineReferenceLines(opts.referenceLines, !!opts.horizontal)
+  const lines = mantineReferenceLines(opts.referenceLines, !!opts.horizontal)
+  const ref = opts.labelSurface ? withLabelChips(lines, opts.labelSurface) : lines
   if (opts.stacked || opts.normalized) {
     return { referenceLines: ref }
   }

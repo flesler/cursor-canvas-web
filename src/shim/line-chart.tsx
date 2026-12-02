@@ -43,6 +43,7 @@ export function LineChart({
     yMax,
     referenceLines,
     horizontal: false,
+    labelSurface: chartColors.surfaceColor,
   })
   const common = {
     h: height,
@@ -50,6 +51,8 @@ export function LineChart({
     dataKey: 'category',
     series: mantineSeries,
     curveType: 'linear' as LineChartCurveType,
+    // The IDE draws dots only up to 20 categories; past that they merge into a smear.
+    withDots: categories.length <= 20,
     withLegend: series.length > 1,
     legendProps: CHART_LEGEND_PROPS,
     valueFormatter: format,

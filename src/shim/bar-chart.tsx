@@ -36,11 +36,17 @@ export function BarChart({
     horizontal,
     stacked,
     normalized,
+    labelSurface: chartColors.surfaceColor,
   })
   const withBarValueLabel =
     !stacked &&
     !normalized &&
     defaultShowBarValues(showValues, series, categories)
+  const barProps = horizontalBarProps(withBarValueLabel)
+  // The IDE draws a vertical line's label chip above the plot, so leave it a row.
+  const chipRoom = referenceLines?.some(line => line.label)
+    ? { ...barProps, barChartProps: { margin: { ...barProps.barChartProps.margin, top: 18 } } }
+    : barProps
   return (
     <div {...rest} style={{ width: '100%' }}>
       <MantineBarChart
@@ -63,7 +69,7 @@ export function BarChart({
           }
           : {})}
         {...(horizontal
-          ? horizontalBarProps(withBarValueLabel)
+          ? chipRoom
           : withBarValueLabel
             ? verticalBarLabelProps()
             : {})}

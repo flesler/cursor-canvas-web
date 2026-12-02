@@ -44,3 +44,33 @@ describe('LineChart point labels', () => {
     expect(pointLabels(container)).toEqual([])
   })
 })
+
+describe('reference labels', () => {
+  it('draw as a chip on the editor background at the line end, like the IDE', () => {
+    const { container } = renderWithProvider(<LineChart categories={categories} series={series} referenceLines={[{ value: 20, label: 'Goal' }]} />)
+    const text = [...container.querySelectorAll('text')].find(t => t.textContent === 'Goal')
+    expect(text?.getAttribute('text-anchor')).toBe('end')
+    expect(text?.getAttribute('font-size')).toBe('12')
+    const chip = text?.previousElementSibling
+    expect(chip?.tagName.toLowerCase()).toBe('rect')
+    expect(Number(chip?.getAttribute('x')) + Number(chip?.getAttribute('width'))).toBeCloseTo(Number(text?.getAttribute('x')))
+  })
+})
+
+describe('LineChart dots', () => {
+  const dots = (container: HTMLElement) => container.querySelectorAll('.recharts-line-dot, .recharts-area-dot').length
+
+  it('draw up to 20 categories, like the IDE', () => {
+    const { container } = renderWithProvider(<LineChart categories={categories} series={series} />)
+    expect(dots(container)).toBe(3)
+  })
+
+  it('are hidden past 20 categories', () => {
+    const many = Array.from({ length: 21 }, (_, i) => `c${i}`)
+    for (const fill of [false, true]) {
+      const { container } = renderWithProvider(<LineChart categories={many} series={[{ name: 'S', data: many.map((_, i) => i) }]} fill={fill} />)
+      expect(container.querySelector('.recharts-curve')).not.toBeNull()
+      expect(dots(container)).toBe(0)
+    }
+  })
+})
