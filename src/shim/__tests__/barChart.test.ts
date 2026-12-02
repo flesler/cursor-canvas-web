@@ -67,7 +67,23 @@ describe('horizontalBarProps', () => {
   }
 
   it('truncates long category labels at the default width', () => {
-    expect(tickText(horizontalBarProps())).toBe('Enterprise se…')
+    expect(tickText(horizontalBarProps())).toBe('Enterprise …')
+  })
+
+  it('thins labels like the IDE: one per 18px row, counted back from the last', () => {
+    const props = horizontalBarProps(false, { categories: 20, height: 216 })
+    const shown = Array.from({ length: 20 }, (_, index) => (props.yAxisProps.tick({ x: 0, y: 0, index, payload: { value: 'x' } }) as ReactElement<{ children?: unknown }>).props.children !== undefined)
+    expect(shown.filter(Boolean)).toHaveLength(10)
+    expect(shown[19]).toBe(true)
+    expect(shown[18]).toBe(false)
+    expect(shown[1]).toBe(true)
+  })
+
+  it('shows every label when they fit', () => {
+    const props = horizontalBarProps(false, { categories: 10, height: 216 })
+    const hidden = Array.from({ length: 10 }, (_, index) => props.yAxisProps.tick({ x: 0, y: 0, index, payload: { value: 'x' } }) as ReactElement<{ children?: unknown }>)
+      .filter(g => g.props.children === undefined)
+    expect(hidden).toHaveLength(0)
   })
 
   it('widens the category axis with labelWidth so long labels fit', () => {

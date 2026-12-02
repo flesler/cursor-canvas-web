@@ -72,6 +72,16 @@ export {
   horizontalBarValueLabelProps,
   /** Vertical bar top margin that leaves room for value labels. */
   verticalBarLabelProps,
+  /** The IDE's x-axis labels for line and vertical bar charts: thinned to fit the measured width, cut at 12 characters. */
+  categoryAxisProps,
+  /** `{ ref, width }`: the chart's rendered width (480 until measured), for `categoryAxisProps`. */
+  useMeasuredWidth,
+  /** The IDE's 12px plot margin right of line and vertical bar charts. */
+  VERTICAL_RIGHT_MARGIN,
+  /** The IDE's label cut: `truncateLabel('September 2026', 12)` → `'September…'`. */
+  truncateLabel,
+  /** The IDE's label thinning step: every `n`-th label so `count` labels of `per` px fit in `length` px. */
+  fitStride,
 } from '../shim/chart-shared'
 
 export type {

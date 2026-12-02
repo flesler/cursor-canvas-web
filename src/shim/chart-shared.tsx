@@ -2,6 +2,8 @@
  * Shared chart data shaping and axis helpers (no @mantine/charts component imports).
  */
 import type { ChartReferenceLineProps } from '@mantine/charts'
+import type { RefObject } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { LegendProps, XAxisProps, YAxisProps } from 'recharts'
 import { Label } from 'recharts'
 import type { BarChartProps } from '../superset/index'
@@ -232,11 +234,70 @@ export function withPerCategoryBarColors(
 const HORIZONTAL_CATEGORY_AXIS_WIDTH = 96
 const CATEGORY_LABEL_CHAR_WIDTH = 6.5
 
-function truncateCategoryAxisLabel(text: string, max: number): string {
-  if (text.length <= max) {
-    return text
+/** The IDE's label cut: `max` characters at most, ending in `…`. */
+export function truncateLabel(text: string, max = 12): string {
+  return text.length <= max ? text : `${text.slice(0, Math.max(1, max - 3))}…`
+}
+
+/** The IDE's label thinning: every `n`-th category label, so `count` labels of `per` px fit in `length` px. */
+export function fitStride(count: number, length: number, per: number): number {
+  const fit = Math.max(1, Math.floor(length / Math.max(per, 1)))
+  return count <= fit ? 1 : Math.ceil(count / fit)
+}
+
+/** Whether the IDE draws category `index`'s label: every `stride`-th, counted back from the last. */
+function labelShown(count: number, stride: number, index: number): boolean {
+  return (count - 1 - index) % stride === 0
+}
+
+/** The IDE sizes x-axis labels at 7px per character (up to 12) plus 14px of padding. */
+function estLabelWidthPx(labels: string[]): number {
+  return 7 * Math.max(1, ...labels.map(l => Math.min(l.length, 12))) + 14
+}
+
+/** The IDE's plot margin right of line and vertical bar charts, where the last x label overhangs. */
+export const VERTICAL_RIGHT_MARGIN = 12
+
+/** Width the IDE assumes before it measures a chart. */
+const FALLBACK_CHART_WIDTH = 480
+/** Plot width lost to the IDE's 48px value axis and 12px right margin. */
+const VERTICAL_SIDE_MARGINS = 60
+/** Plot height lost to the IDE's horizontal-bar margins (12px top, 24px bottom), and each label row's height. */
+const HORIZONTAL_END_MARGINS = 36
+const HORIZONTAL_ROW_PX = 18
+
+/** The chart's rendered width, as the IDE measures it to thin x-axis labels. */
+export function useMeasuredWidth<T extends HTMLElement>(): { ref: RefObject<T>; width: number } {
+  const ref = useRef<T>(null)
+  const [width, setWidth] = useState(FALLBACK_CHART_WIDTH)
+  useEffect(() => {
+    const el = ref.current
+    if (!el) {
+      return undefined
+    }
+    const update = (w?: number) => {
+      const next = Math.round(w ?? el.getBoundingClientRect().width)
+      if (next > 0) {
+        setWidth(next)
+      }
+    }
+    update()
+    const observer = new ResizeObserver(entries => update(entries[0]?.contentRect.width))
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [])
+  return { ref, width }
+}
+
+/** The IDE's x-axis labels for line and vertical bar charts: thinned to fit `width`, cut at 12 characters. */
+export function categoryAxisProps(categories: string[], width: number): { xAxisProps: Omit<XAxisProps, 'ref'> } {
+  const stride = fitStride(categories.length, Math.max(width - VERTICAL_SIDE_MARGINS, 1), estLabelWidthPx(categories))
+  return {
+    xAxisProps: {
+      interval: 0,
+      tickFormatter: (value: unknown, index: number) => (labelShown(categories.length, stride, index) ? truncateLabel(String(value)) : ''),
+    },
   }
-  return `${text.slice(0, Math.max(0, max - 1))}…`
 }
 
 function horizontalCategoryAxisTick(
@@ -244,13 +305,18 @@ function horizontalCategoryAxisTick(
   props: {
     x?: string | number;
     y?: string | number;
+    index?: number;
     payload?: { value?: string | number }
   },
+  shown: (index: number) => boolean = () => true,
 ) {
+  if (!shown(props.index ?? 0)) {
+    return <g />
+  }
   const x = typeof props.x === 'number' ? props.x : Number(props.x) || 0
   const y = typeof props.y === 'number' ? props.y : Number(props.y) || 0
   const full = String(props.payload?.value ?? '')
-  const display = truncateCategoryAxisLabel(full, labelMax)
+  const display = truncateLabel(full, labelMax)
   return (
     <g transform={`translate(${x},${y})`}>
       <text
@@ -282,18 +348,24 @@ function horizontalBarValueLabelProps(barLabelColor: string) {
   }
 }
 
-/** `labelWidth` (px) widens the category axis so long labels stop truncating. */
+/**
+ * `labelWidth` (px) widens the category axis so long labels stop truncating. With `categories` and `height`,
+ * labels thin out like the IDE's: one per 18px row of plot, counted back from the last.
+ */
 export function horizontalBarProps(
   withValueLabel = false,
-  { labelWidth = HORIZONTAL_CATEGORY_AXIS_WIDTH }: { labelWidth?: number } = {},
+  { labelWidth = HORIZONTAL_CATEGORY_AXIS_WIDTH, categories, height }: { labelWidth?: number; categories?: number; height?: number } = {},
 ) {
   const width = labelWidth
   const labelMax = Math.floor(width / CATEGORY_LABEL_CHAR_WIDTH)
+  const stride = categories && height ? fitStride(categories, Math.max(height - HORIZONTAL_END_MARGINS, 1), HORIZONTAL_ROW_PX) : 1
+  const shown = (index: number) => stride === 1 || labelShown(categories ?? 0, stride, index)
   return {
     yAxisProps: {
       tick: (props: Parameters<typeof horizontalCategoryAxisTick>[1]) =>
-        horizontalCategoryAxisTick(labelMax, props),
+        horizontalCategoryAxisTick(labelMax, props, shown),
       width,
+      interval: 0,
     },
     barChartProps: {
       margin: { right: withValueLabel ? 48 : 32 },
@@ -345,7 +417,7 @@ export function staggerReferenceLines(
 function verticalBarLabelProps() {
   return {
     barChartProps: {
-      margin: { top: 22 },
+      margin: { top: 22, right: VERTICAL_RIGHT_MARGIN },
     },
   }
 }

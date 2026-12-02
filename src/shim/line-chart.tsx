@@ -2,7 +2,7 @@ import type { LineChartCurveType } from '@mantine/charts'
 import { AreaChart, LineChart as MantineLineChart } from '@mantine/charts'
 import '@mantine/charts/styles.css'
 import type { LineChartProps } from '../superset/index'
-import { CHART_LEGEND_PROPS, CHART_LEGEND_STYLES, CHART_TOOLTIP_PROPS, reshapeLineChartData, toMantineSeries, useChartColorProps, useSeriesColor, valueAxisChartProps, valueFormatter } from './chart-shared'
+import { categoryAxisProps, CHART_LEGEND_PROPS, CHART_LEGEND_STYLES, CHART_TOOLTIP_PROPS, reshapeLineChartData, toMantineSeries, useChartColorProps, useMeasuredWidth, VERTICAL_RIGHT_MARGIN, useSeriesColor, valueAxisChartProps, valueFormatter } from './chart-shared'
 
 export function LineChart({
   categories = [],
@@ -21,6 +21,7 @@ export function LineChart({
   ...rest
 }: LineChartProps) {
   const seriesColor = useSeriesColor()
+  const { ref, width } = useMeasuredWidth<HTMLDivElement>()
   const chartColors = useChartColorProps()
   const data = reshapeLineChartData(categories, series)
   const mantineSeries = toMantineSeries(series, seriesColor)
@@ -28,7 +29,7 @@ export function LineChart({
   const pointProps = showValues === true && categories.length <= 20
     ? { label: <PointLabel format={format} color={chartColors.textColor} /> }
     : undefined
-  const labelRoom = pointProps && { margin: { top: 22, right: 16 } }
+  const labelRoom = { margin: pointProps ? { top: 22, right: 16 } : { right: VERTICAL_RIGHT_MARGIN } }
   // Mantine's AreaChart spreads areaProps onto two <Area>s per series on every render (an
   // invisible one for the dots, then the filled one), so label every second call only.
   const areaCalls = new Map<string, number>()
@@ -65,9 +66,10 @@ export function LineChart({
       legendItemName: { color: chartColors.textColor },
     },
     ...axis,
+    ...categoryAxisProps(categories, width),
   }
   return (
-    <div {...rest} style={{ width: '100%' }}>
+    <div {...rest} ref={ref} style={{ width: '100%' }}>
       {fill ? (
         <AreaChart {...common} areaProps={areaProps} areaChartProps={labelRoom} style={style} />
       ) : (

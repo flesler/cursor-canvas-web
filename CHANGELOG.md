@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+- Category labels thin out and shorten like the IDE's, which skips labels that don't fit and cuts long ones with `…` (Recharts hid a different set and never cut). Line and vertical bar charts show every n-th x label so they fit the measured width, counted back from the last, cut at 12 characters. Horizontal bars draw one label per 18px row of plot and cut at 14 characters, so a 250px chart with 20 categories shows 10. `open-canvas check` reports bar labels that are skipped or cut.
+- Line and vertical bar charts keep the IDE's 12px plot margin on the right, so the last x label overhangs the edge by as much as in the IDE (it used to sit at the very edge).
+- `/extend` exports `categoryAxisProps`, `useMeasuredWidth`, `VERTICAL_RIGHT_MARGIN`, `truncateLabel` and `fitStride`, which the SDK `LineChart` and `BarChart` now use, so ejected wrappers keep working. `horizontalBarProps` takes `categories` and `height` to thin labels.
+
 ## [2.1.0]
 
 #### 2026-12-03

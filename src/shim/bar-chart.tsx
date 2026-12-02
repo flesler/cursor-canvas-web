@@ -1,7 +1,7 @@
 import { BarChart as MantineBarChart } from '@mantine/charts'
 import '@mantine/charts/styles.css'
 import type { BarChartProps } from '../superset/index'
-import { barValueLabelProps, CHART_LEGEND_PROPS, CHART_LEGEND_STYLES, CHART_TOOLTIP_PROPS, defaultShowBarValues, horizontalBarProps, horizontalBarValueLabelProps, reshapeLineChartData, toMantineSeries, useChartColorProps, useSeriesColor, valueAxisChartProps, valueFormatter, verticalBarLabelProps, withPerCategoryBarColors } from './chart-shared'
+import { barValueLabelProps, categoryAxisProps, CHART_LEGEND_PROPS, CHART_LEGEND_STYLES, CHART_TOOLTIP_PROPS, defaultShowBarValues, horizontalBarProps, horizontalBarValueLabelProps, reshapeLineChartData, toMantineSeries, useChartColorProps, useMeasuredWidth, VERTICAL_RIGHT_MARGIN, useSeriesColor, valueAxisChartProps, valueFormatter, verticalBarLabelProps, withPerCategoryBarColors } from './chart-shared'
 
 export function BarChart({
   categories = [],
@@ -21,6 +21,7 @@ export function BarChart({
   ...rest
 }: BarChartProps) {
   const seriesColor = useSeriesColor()
+  const { ref, width } = useMeasuredWidth<HTMLDivElement>()
   const chartColors = useChartColorProps()
   const data = withPerCategoryBarColors(
     reshapeLineChartData(categories, series),
@@ -42,13 +43,13 @@ export function BarChart({
     !stacked &&
     !normalized &&
     defaultShowBarValues(showValues, series, categories)
-  const barProps = horizontalBarProps(withBarValueLabel)
+  const barProps = horizontalBarProps(withBarValueLabel, { categories: categories.length, height })
   // The IDE draws a vertical line's label chip above the plot, so leave it a row.
   const chipRoom = referenceLines?.some(line => line.label)
     ? { ...barProps, barChartProps: { margin: { ...barProps.barChartProps.margin, top: 18 } } }
     : barProps
   return (
-    <div {...rest} style={{ width: '100%' }}>
+    <div {...rest} ref={ref} style={{ width: '100%' }}>
       <MantineBarChart
         h={height}
         data={data}
@@ -72,12 +73,13 @@ export function BarChart({
           ? chipRoom
           : withBarValueLabel
             ? verticalBarLabelProps()
-            : {})}
+            : { barChartProps: { margin: { right: VERTICAL_RIGHT_MARGIN } } })}
         styles={{
           ...CHART_LEGEND_STYLES,
           legendItemName: { color: chartColors.textColor },
         }}
         {...axis}
+        {...(!horizontal && categoryAxisProps(categories, width))}
         style={style}
       />
     </div>
