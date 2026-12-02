@@ -13,9 +13,11 @@ export default defineConfig({
   plugins: [
     react(),
     dts({
-      // Public types come from src/vendor/canvas-sdk — emit runtime declarations only.
+      // `cursor/canvas` types come from src/superset. Runtime and extend `.d.ts`
+      // import shim modules, so emit those and copy the hand-written `.d.ts` they reach.
       entryRoot: 'src',
-      include: ['src/runtime'],
+      include: ['src/runtime', 'src/extend', 'src/shim', 'src/superset', 'src/vendor/canvas-sdk'],
+      copyDtsFiles: true,
       exclude: ['src/**/__tests__/**', 'src/**/*.test.*', 'src/test/**'],
     }),
   ],
@@ -24,6 +26,7 @@ export default defineConfig({
       entry: {
         'cursor-canvas': resolve('./src/shim/cursor-canvas.tsx'),
         runtime: resolve('./src/runtime/index.tsx'),
+        extend: resolve('./src/extend/index.ts'),
       },
       formats: ['es', 'cjs'],
     },

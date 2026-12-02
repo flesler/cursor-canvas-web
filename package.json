@@ -49,6 +49,11 @@
       "types": "./dist/runtime/index.d.ts",
       "import": "./dist/runtime.js",
       "require": "./dist/runtime.cjs"
+    },
+    "./extend": {
+      "types": "./dist/extend/index.d.ts",
+      "import": "./dist/extend.js",
+      "require": "./dist/extend.cjs"
     }
   },
   "scripts": {

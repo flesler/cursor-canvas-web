@@ -45,16 +45,44 @@ function pieLegendSeries(
   }))
 }
 
+/** Legend under a pie: one row per slice with its share of the total. */
+export function PieChartLegend({ items, onHighlight }: {
+  items: { name: string; color: string; value: number }[];
+  onHighlight: (name: string | null) => void
+}) {
+  const theme = useHostTheme()
+  const total = items.reduce((sum, row) => sum + row.value, 0)
+  return (
+    <ChartLegend
+      payload={pieLegendPayload(items)}
+      series={pieLegendSeries(items, total)}
+      legendPosition="bottom"
+      centered
+      onHighlight={onHighlight}
+      mt="sm"
+      w="100%"
+      styles={{
+        legend: {
+          justifyContent: 'center',
+          gap: 12,
+          color: theme.text.primary,
+        },
+        legendItemName: {
+          color: theme.text.primary,
+        },
+      }}
+    />
+  )
+}
+
 export function PieChart({ data, size = 200, donut, style, ...rest }: PieChartProps) {
   const [highlighted, setHighlighted] = useState<string | null>(null)
-  const theme = useHostTheme()
   const seriesColor = useSeriesColor()
   const mantineData = data.map((point, index) => ({
     name: point.label,
     value: point.value,
     color: seriesColor(point.tone, index),
   }))
-  const total = mantineData.reduce((sum, row) => sum + row.value, 0)
   const pieAngles = {
     startAngle: PIE_START_ANGLE,
     endAngle: PIE_END_ANGLE,
@@ -104,25 +132,7 @@ export function PieChart({ data, size = 200, donut, style, ...rest }: PieChartPr
       >
         {chart}
       </div>
-      <ChartLegend
-        payload={pieLegendPayload(mantineData)}
-        series={pieLegendSeries(mantineData, total)}
-        legendPosition="bottom"
-        centered
-        onHighlight={setHighlighted}
-        mt="sm"
-        w="100%"
-        styles={{
-          legend: {
-            justifyContent: 'center',
-            gap: 12,
-            color: theme.text.primary,
-          },
-          legendItemName: {
-            color: theme.text.primary,
-          },
-        }}
-      />
+      <PieChartLegend items={mantineData} onHighlight={setHighlighted} />
     </div>
   )
 }

@@ -59,6 +59,12 @@ The only web-only props on `cursor/canvas` components are native host attributes
 - **Host attrs:** `className`, `id`, `title`, `role`, `hidden`, `tabIndex`, `lang`, `dir`, `aria-*`, `data-*`, and other non-conflicting attrs from `ComponentPropsWithoutRef` on the host tag. The shim forwards them to the Mantine root, or to a wrapper `div`/`span` for charts. Conflicting host keys (`Toggle` `size`, `IconButton` `color`, form `defaultValue`/`defaultChecked`, and any key the SDK already owns such as `style`) stay SDK-owned.
 - Chart knobs the SDK does not declare are a direct `@mantine/charts` or `recharts` import.
 
+## Extend
+
+`@flesler/cursor-canvas-web/extend` exposes the internals the chart wrappers use: tone colors (`toneHex`, `toneColor`), series color sequences, `useHostTheme`, `useSeriesColor`, the legend/tooltip/axis/bar-label helpers from `chart-shared.tsx`, and `PieChartLegend`. Copy a wrapper (open-canvas `source BarChart`), point its `./chart-shared`, `./use-tokens`, and `./theme` imports at `/extend`, then add Recharts pieces (for example a `ReferenceLine` on the x axis) with the SDK colors and styles unchanged.
+
+It is web-only and not part of the IDE SDK, and `cursor/canvas` does not re-export it. A canvas that imports `/extend` renders only on the web and cannot be exported to the Cursor IDE format.
+
 ## open-canvas
 
 Point dependency at this fork, alias `cursor/canvas` to the package (no `cursor-canvas-entry` wrapper). Copy vendored types from `@flesler/cursor-canvas-web/canvas-sdk` into the skill bundle as `assets/sdk/*.d.ts`.

@@ -1,5 +1,9 @@
 # Changelog
 
+## [Unreleased]
+
+- New web-only subpath `@flesler/cursor-canvas-web/extend`: chart wrapper internals (tone colors, series sequences, `useHostTheme`, legend/tooltip/axis helpers, `PieChartLegend`) so a copied wrapper keeps the SDK look. A canvas that imports it cannot be exported to the IDE.
+
 ## [1.8.0]
 
 #### 2026-11-30
