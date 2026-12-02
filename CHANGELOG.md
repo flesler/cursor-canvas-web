@@ -2,7 +2,8 @@
 
 ## [Unreleased]
 
-- `LineChart` point labels match the IDE: off unless `showValues` is set, never past 20 categories, and drawn at 12px centered above each point with room at the chart's top and right edges. They used to default on and use Mantine's 8px, offset label, so a plain `LineChart` failed `open-canvas check`.
+- `LineChart` point labels match the IDE: off unless `showValues` is set, never past 20 categories, and drawn at 12px centered above each point with room at the chart's top and right edges. They used to default on and use Mantine's 8px, offset label, so a plain `LineChart` failed `open-canvas check`. A filled (`fill`) chart draws each label once instead of twice.
+- `LineChart` and `BarChart` legends and tooltips show series names containing `.` in full ("Rspack 1.3.9" showed as "9"). `/extend`'s `toMantineSeries` and `reshapeLineChartData` key rows by `seriesKey(name)` (dots replaced) and put the name in `label`.
 
 ## [2.0.0]
 

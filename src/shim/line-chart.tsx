@@ -29,6 +29,14 @@ export function LineChart({
     ? { label: <PointLabel format={format} color={chartColors.textColor} /> }
     : undefined
   const labelRoom = pointProps && { margin: { top: 22, right: 16 } }
+  // Mantine's AreaChart spreads areaProps onto two <Area>s per series on every render (an
+  // invisible one for the dots, then the filled one), so label every second call only.
+  const areaCalls = new Map<string, number>()
+  const areaProps = pointProps && ((item: { name: string }) => {
+    const n = (areaCalls.get(item.name) ?? 0) + 1
+    areaCalls.set(item.name, n)
+    return n % 2 === 0 ? pointProps : {}
+  })
   const axis = valueAxisChartProps({
     beginAtZero,
     yMin,
@@ -58,7 +66,7 @@ export function LineChart({
   return (
     <div {...rest} style={{ width: '100%' }}>
       {fill ? (
-        <AreaChart {...common} areaProps={pointProps} areaChartProps={labelRoom} style={style} />
+        <AreaChart {...common} areaProps={areaProps} areaChartProps={labelRoom} style={style} />
       ) : (
         <MantineLineChart {...common} lineProps={pointProps} lineChartProps={labelRoom} style={style} />
       )}

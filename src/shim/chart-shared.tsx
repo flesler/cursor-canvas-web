@@ -53,6 +53,14 @@ export function useChartColorProps(): { textColor: string; barLabelColor: string
   return { textColor: text, barLabelColor: text }
 }
 
+/**
+ * Mantine's legend and tooltip keep only the text after the last `.` of a series key
+ * ("Rspack 1.3.9" shows as "9"), so rows are keyed without dots and the name goes in `label`.
+ */
+export function seriesKey(name: string): string {
+  return name.replaceAll('.', '\u2024')
+}
+
 export function reshapeLineChartData(
   categories: string[],
   series: ChartSeries[],
@@ -60,7 +68,7 @@ export function reshapeLineChartData(
   return categories.map((category, index) => {
     const row: Record<string, string | number> = { category }
     for (const s of series) {
-      row[s.name] = s.data[index] ?? 0
+      row[seriesKey(s.name)] = s.data[index] ?? 0
     }
     return row
   })
@@ -71,7 +79,8 @@ export function toMantineSeries(
   seriesColor: (tone: ChartTone | undefined, index: number) => string,
 ) {
   return series.map((s, index) => ({
-    name: s.name,
+    name: seriesKey(s.name),
+    label: s.name,
     color: seriesColor(s.tone, index),
   }))
 }

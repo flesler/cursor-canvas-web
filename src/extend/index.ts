@@ -44,10 +44,12 @@ export {
   useSeriesColor,
   /** Hook returning legend text and bar value label colors for the active theme. */
   useChartColorProps,
-  /** `categories` + `series` → Recharts rows keyed by series name under `category`. */
+  /** `categories` + `series` → Recharts rows keyed by `seriesKey(name)` under `category`. */
   reshapeLineChartData,
-  /** SDK `series` → Mantine chart `series` with resolved colors. */
+  /** SDK `series` → Mantine chart `series` (`name: seriesKey(name)`, `label: name`) with resolved colors. */
   toMantineSeries,
+  /** Row key for a series name: dots replaced, since Mantine's legend and tooltip cut names at `.`. */
+  seriesKey,
   /** Value formatter applying `valuePrefix` / `valueSuffix`. */
   valueFormatter,
   /** SDK `referenceLines` → Mantine reference lines (x for horizontal bars, else y) in tone hex. */
