@@ -6,6 +6,8 @@
 - `LineChart` and `BarChart` legends and tooltips show series names containing `.` in full ("Rspack 1.3.9" showed as "9"). `/extend`'s `toMantineSeries` and `reshapeLineChartData` key rows by `seriesKey(name)` (dots replaced) and put the name in `label`.
 - `LineChart` draws dots only up to 20 categories, like the IDE; past that Mantine's dots merged into a smear.
 - `LineChart` and `BarChart` reference labels draw as the IDE's chip: 12px text on the editor background, right-aligned at the line's end (centered above a vertical line). Mantine drew bare text at the line's start, so a label on top of a series line was unreadable. `/extend`'s `valueAxisChartProps` takes `labelSurface` for the chip and `useChartColorProps` returns `surfaceColor`; without it, labels stay Mantine's.
+- `LineChart` and vertical `BarChart` value axes match the IDE: a fixed 48px gutter, ticks on one line right-aligned 8px from the plot, no tick marks, and chart SVGs clip at their edge. Mantine's ticks wrapped (`500` over `MiB`) inside a 60px gutter and spilled past the chart. A tick wider than 40px now clips like it does in the IDE (`500 MiB` reads `00 MiB`), which `open-canvas check` reports.
+- Chart values (ticks, labels, tooltips) use the IDE's number format: `100K`, `1.5K`, `13M`, `3.72`, `10.7`. They printed raw (`100000`, `3.7183`), wider than in the IDE. `/extend` exports `formatValue`, and its `valueFormatter` and `valueAxisChartProps` follow both changes.
 
 ## [2.0.0]
 

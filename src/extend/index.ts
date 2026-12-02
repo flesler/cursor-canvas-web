@@ -50,6 +50,8 @@ export {
   toMantineSeries,
   /** Row key for a series name: dots replaced, since Mantine's legend and tooltip cut names at `.`. */
   seriesKey,
+  /** The IDE's chart number format (`12.5K`, `3.72`). */
+  formatValue,
   /** Value formatter applying `valuePrefix` / `valueSuffix`. */
   valueFormatter,
   /** SDK `referenceLines` → Mantine reference lines (x for horizontal bars, else y) in tone hex. */

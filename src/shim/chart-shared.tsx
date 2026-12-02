@@ -87,7 +87,21 @@ export function toMantineSeries(
 }
 
 export function valueFormatter(valueSuffix?: string, valuePrefix?: string) {
-  return (value: number) => `${valuePrefix ?? ''}${value}${valueSuffix ?? ''}`
+  return (value: number) => `${valuePrefix ?? ''}${formatValue(value)}${valueSuffix ?? ''}`
+}
+
+const trimZeros = (s: string) => s.replace(/\.0+$/, '').replace(/(\.\d*[1-9])0+$/, '$1')
+
+/** The IDE's chart numbers: 12.5K, 3M, 3.72, 10.7. */
+export function formatValue(value: number): string {
+  const abs = Math.abs(value)
+  if (abs >= 1e6) {
+    return `${trimZeros((value / 1e6).toFixed(abs >= 1e7 ? 0 : 1))}M`
+  }
+  if (abs >= 1e3) {
+    return `${trimZeros((value / 1e3).toFixed(abs >= 1e4 ? 0 : 1))}K`
+  }
+  return Number.isInteger(value) ? `${value}` : trimZeros(value.toFixed(abs >= 10 ? 1 : 2))
 }
 
 export function mantineReferenceLines(
@@ -151,6 +165,21 @@ type AxisChartProps = {
   referenceLines?: ChartReferenceLineProps[]
 }
 
+/** The IDE's value axis: a fixed 48px gutter, ticks on one line ending 8px left of the plot. Longer labels clip at the chart edge, as in the IDE. */
+export const VALUE_AXIS_WIDTH = 48
+
+type ValueTickProps = { x: number; y: number; index: number; payload: { value: unknown }; tickFormatter?: (value: unknown, index: number) => string }
+
+function ValueAxisTick({ x, y, index, payload, tickFormatter }: ValueTickProps) {
+  return (
+    <text x={x} y={y + 4} textAnchor="end" fontSize={12} fill="currentColor" className="recharts-cartesian-axis-tick-value">
+      {tickFormatter ? tickFormatter(payload.value, index) : String(payload.value)}
+    </text>
+  )
+}
+
+const VALUE_Y_AXIS = { width: VALUE_AXIS_WIDTH, tick: ValueAxisTick, tickLine: false } as unknown as Omit<YAxisProps, 'ref'>
+
 export function valueAxisChartProps(
   opts: ValueAxisProps & {
     horizontal?: boolean;
@@ -163,7 +192,7 @@ export function valueAxisChartProps(
   const lines = mantineReferenceLines(opts.referenceLines, !!opts.horizontal)
   const ref = opts.labelSurface ? withLabelChips(lines, opts.labelSurface) : lines
   if (opts.stacked || opts.normalized) {
-    return { referenceLines: ref }
+    return opts.horizontal ? { referenceLines: ref } : { yAxisProps: VALUE_Y_AXIS, referenceLines: ref }
   }
   const beginAtZero = opts.beginAtZero !== false
   const domain: [number | string, number | string] = [
@@ -172,7 +201,7 @@ export function valueAxisChartProps(
   ]
   return opts.horizontal
     ? { xAxisProps: { domain }, referenceLines: ref }
-    : { yAxisProps: { domain }, referenceLines: ref }
+    : { yAxisProps: { ...VALUE_Y_AXIS, domain }, referenceLines: ref }
 }
 
 export function defaultShowBarValues(

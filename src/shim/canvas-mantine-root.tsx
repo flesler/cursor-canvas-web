@@ -121,6 +121,10 @@ export function CanvasMantineRoot({
           [data-cursor-canvas-host] svg[viewBox][width='100%'] {
             max-height: unset !important;
           }
+          /* Mantine lets chart SVGs overflow; the IDE's charts clip at their edge. */
+          [data-cursor-canvas-host] svg.recharts-surface {
+            overflow: hidden;
+          }
         `}</style>
         {children}
       </div>
