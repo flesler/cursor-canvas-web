@@ -129,6 +129,31 @@ describe('DemoCanvas showcase', () => {
     ).toBeInTheDocument()
   })
 
+  // Chrome logs `<svg> attribute height: Expected length, "auto"` for a
+  // non-length; `auto` belongs in `style`.
+  it('gives every svg width/height a valid length on each tab', () => {
+    const length = /^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?(px|em|ex|in|cm|mm|pt|pc|%)?$/i
+    const { container } = renderWithProvider(<DemoCanvas />)
+    const invalid = new Set<string>()
+    const collect = () => {
+      for (const svg of container.querySelectorAll('svg')) {
+        for (const attr of ['width', 'height']) {
+          const value = svg.getAttribute(attr)
+          if (value !== null && !length.test(value.trim())) {
+            invalid.add(`${svg.getAttribute('aria-label') ?? svg.outerHTML.slice(0, 60)} ${attr}="${value}"`)
+          }
+        }
+      }
+    }
+    collect()
+    for (const tab of ['table', 'context']) {
+      fireEvent.click(screen.getByText(tab))
+      collect()
+    }
+    expect([...invalid]).toEqual([])
+    expect(screen.getByRole('img', { name: 'Agent loop graph' }).style.height).toBe('auto')
+  })
+
   it('renders the DiffView body and DiffStats', () => {
     renderWithProvider(<DemoCanvas />)
 
