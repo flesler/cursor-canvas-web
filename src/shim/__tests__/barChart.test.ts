@@ -1,5 +1,6 @@
+import type { ReactElement } from 'react'
 import { describe, expect, it } from 'vitest'
-import { horizontalBarProps, withPerCategoryBarColors } from '../chart-shared'
+import { horizontalBarProps, mantineReferenceLines, staggerReferenceLines, withPerCategoryBarColors } from '../chart-shared'
 
 const seriesColor = (tone: string | undefined, index: number) =>
   tone ?? `c${index}`
@@ -56,5 +57,70 @@ describe('horizontalBarProps', () => {
   it('leaves room for value labels past the bar end', () => {
     expect(horizontalBarProps(false).barChartProps.margin.right).toBe(32)
     expect(horizontalBarProps(true).barChartProps.margin.right).toBe(48)
+  })
+
+  const LONG = 'Enterprise self-serve upgrades (EMEA)'
+
+  function tickText(props: ReturnType<typeof horizontalBarProps>): string {
+    const g = props.yAxisProps.tick({ x: 0, y: 0, payload: { value: LONG } }) as ReactElement<{ children: ReactElement<{ children: [unknown, string] }> }>
+    return g.props.children.props.children[1]
+  }
+
+  it('truncates long category labels at the default width', () => {
+    expect(tickText(horizontalBarProps())).toBe('Enterprise se…')
+  })
+
+  it('widens the category axis with labelWidth so long labels fit', () => {
+    const props = horizontalBarProps(true, { labelWidth: 260 })
+    expect(props.yAxisProps.width).toBe(260)
+    expect(tickText(props)).toBe(LONG)
+    expect(props.barChartProps.margin.right).toBe(48)
+  })
+})
+
+describe('staggerReferenceLines', () => {
+  it('passes through empty input', () => {
+    expect(staggerReferenceLines(undefined)).toBeUndefined()
+    expect(staggerReferenceLines([])).toEqual([])
+  })
+
+  it('leaves far-apart lines on the default position', () => {
+    const lines = [{ y: 10, label: 'a' }, { y: 50, label: 'b' }]
+    expect(staggerReferenceLines(lines)).toEqual(lines)
+  })
+
+  it('moves close horizontal lines across the line ends, keeping input order', () => {
+    const lines = [
+      { y: 101, label: 'target' },
+      { y: 20, label: 'floor' },
+      { y: 100, label: 'avg' },
+      { y: 102, label: 'p90' },
+    ]
+    expect(staggerReferenceLines(lines)?.map(l => [l.label, l.labelPosition])).toEqual([
+      ['target', 'insideBottomRight'],
+      ['floor', undefined],
+      ['avg', undefined],
+      ['p90', 'insideTopLeft'],
+    ])
+  })
+
+  it('moves close vertical lines top/bottom first, honoring minGap', () => {
+    const lines = [{ x: 3, label: 'a' }, { x: 4, label: 'b' }]
+    expect(staggerReferenceLines(lines)?.[1].labelPosition).toBeUndefined()
+    expect(staggerReferenceLines(lines, 1)?.[1].labelPosition).toBe('insideTopLeft')
+  })
+
+  it('keeps an explicit labelPosition and staggers equal values', () => {
+    const lines = [
+      { y: 0, label: 'a' },
+      { y: 0, label: 'b' },
+      { y: 0, label: 'c', labelPosition: 'top' as const },
+    ]
+    expect(staggerReferenceLines(lines)?.map(l => l.labelPosition)).toEqual([undefined, 'insideBottomRight', 'top'])
+  })
+
+  it('is not applied to SDK reference lines', () => {
+    const lines = mantineReferenceLines([{ value: 100, label: 'a' }, { value: 101, label: 'b' }], false)
+    expect(lines?.every(l => l.labelPosition === undefined)).toBe(true)
   })
 })

@@ -58,8 +58,10 @@ export {
   defaultShowBarValues,
   /** Per-category bar fills for a single untoned series, as the SDK renders them. */
   withPerCategoryBarColors,
-  /** Horizontal bar layout: truncated category axis ticks, margins, grid axis. */
+  /** Horizontal bar layout: truncated category axis ticks, margins, grid axis; `{ labelWidth }` widens the label column. */
   horizontalBarProps,
+  /** Cycles `labelPosition` on reference lines within `minGap` of each other so labels don't overlap. */
+  staggerReferenceLines,
   /** Bar value label style (bold, theme text color). */
   barValueLabelProps,
   /** Horizontal bar value label style (right of the bar). */

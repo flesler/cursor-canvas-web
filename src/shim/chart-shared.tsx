@@ -204,8 +204,12 @@ function horizontalBarValueLabelProps(barLabelColor: string) {
   }
 }
 
-export function horizontalBarProps(withValueLabel = false) {
-  const width = HORIZONTAL_CATEGORY_AXIS_WIDTH
+/** `labelWidth` (px) widens the category axis so long labels stop truncating. */
+export function horizontalBarProps(
+  withValueLabel = false,
+  { labelWidth = HORIZONTAL_CATEGORY_AXIS_WIDTH }: { labelWidth?: number } = {},
+) {
+  const width = labelWidth
   const labelMax = Math.floor(width / CATEGORY_LABEL_CHAR_WIDTH)
   return {
     yAxisProps: {
@@ -218,6 +222,46 @@ export function horizontalBarProps(withValueLabel = false) {
     },
     gridAxis: 'y' as const,
   }
+}
+
+type ReferenceLabelPosition = NonNullable<ChartReferenceLineProps['labelPosition']>
+
+// Horizontal lines (y) that sit close together stack their labels, so spread
+// them across the line ends first; vertical lines (x) spread top/bottom first.
+const Y_LINE_LABEL_CYCLE: ReferenceLabelPosition[] = ['insideBottomLeft', 'insideBottomRight', 'insideTopLeft', 'insideTopRight']
+const X_LINE_LABEL_CYCLE: ReferenceLabelPosition[] = ['insideBottomLeft', 'insideTopLeft', 'insideBottomRight', 'insideTopRight']
+
+/**
+ * Gives reference lines whose values are within `minGap` of the previous one
+ * a different `labelPosition`, cycling through four corners, so their labels
+ * stop overlapping. `minGap` is in data units (default: 5% of the largest
+ * absolute line value). Lines with an explicit `labelPosition`, or far from
+ * their neighbors, keep Mantine's default. Order of `lines` is preserved.
+ */
+export function staggerReferenceLines(
+  lines: ChartReferenceLineProps[] | undefined,
+  minGap?: number,
+): ChartReferenceLineProps[] | undefined {
+  if (!lines?.length) {
+    return lines
+  }
+  const valueOf = (line: ChartReferenceLineProps) => Number(line.y ?? line.x)
+  const gap = minGap ?? 0.05 * Math.max(...lines.map(l => Math.abs(valueOf(l)) || 0))
+  const order = lines
+    .map((line, index) => ({ line, index, value: valueOf(line) }))
+    .filter(e => Number.isFinite(e.value) && !e.line.labelPosition)
+    .sort((a, b) => a.value - b.value)
+  const out = [...lines]
+  let slot = 0
+  for (let i = 1; i < order.length; i++) {
+    slot = order[i].value - order[i - 1].value <= gap ? slot + 1 : 0
+    if (slot > 0) {
+      const { line, index } = order[i]
+      const cycle = line.x !== undefined ? X_LINE_LABEL_CYCLE : Y_LINE_LABEL_CYCLE
+      out[index] = { ...line, labelPosition: cycle[slot % cycle.length] }
+    }
+  }
+  return out
 }
 
 function verticalBarLabelProps() {

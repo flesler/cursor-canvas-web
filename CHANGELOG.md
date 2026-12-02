@@ -4,6 +4,7 @@
 
 - New web-only subpath `@flesler/cursor-canvas-web/extend`: chart wrapper internals (tone colors, series sequences, `useHostTheme`, legend/tooltip/axis helpers, `PieChartLegend`) so a copied wrapper keeps the SDK look. A canvas that imports it cannot be exported to the IDE.
 - `/extend` formatting helpers: `pct`, `pctDelta`, `compactNumber`, `duration`, `formatIsoDate` (no UTC off-by-one for `YYYY-MM-DD`), and `dayKey` (local day in an IANA time zone).
+- `/extend` chart helpers for ejected wrappers: `horizontalBarProps(withValueLabel, { labelWidth })` widens the category axis so long labels fit, and `staggerReferenceLines(lines, minGap?)` moves labels of close reference lines to different corners. SDK charts render unchanged.
 
 ## [1.8.0]
 
