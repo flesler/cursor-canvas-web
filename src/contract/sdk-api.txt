@@ -106,7 +106,7 @@ type CanvasHostTheme {
   fill: { primary: string; secondary: string; tertiary: string; quaternary: string; }
   accent: { primary: string; control: string; controlHover: string; }
   diff: { insertedLine: string; removedLine: string; stripAdded: string; stripRemoved: string; }
-  category: Readonly<Record<import("/Users/flesler/Code/cursor-canvas-web/src/vendor/canvas-sdk/canvas-tokens").Color, string>>
+  category: Readonly<Record<import("<repo>/src/vendor/canvas-sdk/canvas-tokens").Color, string>>
 }
 
 type CanvasHostThemeBrand = 'cursor' | 'grok'
