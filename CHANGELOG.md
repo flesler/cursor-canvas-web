@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+##### Fixed
+- `staggerReferenceLines` now separates close reference-line labels in ejected SDK wrappers. The label chips ignored `labelPosition`, and the first stagger corner was the chip's default spot, so two close lines still stacked their labels. Chips now follow `labelPosition`, and a close run starts at the IDE's spot (right end, above the line), then the left end, then below the line. SDK charts render unchanged.
+
 ## [2.2.0]
 
 #### 2026-12-03

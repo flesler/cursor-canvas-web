@@ -124,34 +124,59 @@ export function mantineReferenceLines(
  * The IDE draws each reference label as a chip on the editor background at the line's end,
  * so it stays readable over the data; Mantine draws bare text at the line's start.
  */
-function withLabelChips(lines: ChartReferenceLineProps[] | undefined, surface: string): ChartReferenceLineProps[] | undefined {
-  return lines?.map(({ label, ...line }) => (label
-    ? {
-      ...line,
-      children: <Label content={({ viewBox }) => <ReferenceLabelChip viewBox={viewBox} text={label} color={String(line.color)} surface={surface} vertical={line.x !== undefined} />} />,
-    }
-    : line))
+/** Lines that draw their label as a chip, so `staggerReferenceLines` can rebuild the chip at its new position. */
+const chipLabels = new WeakMap<ChartReferenceLineProps, { label: string; surface: string }>()
+
+function chipLine(line: ChartReferenceLineProps, label: string, surface: string): ChartReferenceLineProps {
+  const out = {
+    ...line,
+    children: <Label content={({ viewBox }) => <ReferenceLabelChip viewBox={viewBox} text={label} color={String(line.color)} surface={surface} vertical={line.x !== undefined} position={typeof line.labelPosition === 'string' ? line.labelPosition : undefined} />} />,
+  }
+  chipLabels.set(out, { label, surface })
+  return out
 }
 
-function ReferenceLabelChip({ viewBox, text, color, surface, vertical }: {
+function withLabelChips(lines: ChartReferenceLineProps[] | undefined, surface: string): ChartReferenceLineProps[] | undefined {
+  return lines?.map(({ label, ...line }) => (label ? chipLine(line, String(label), surface) : line))
+}
+
+/**
+ * Without `position`, the chip sits where the IDE draws it: right end above a horizontal line, top of a vertical one.
+ * A `labelPosition` (set by `staggerReferenceLines`) moves it like a recharts label: `insideBottom*` above a
+ * horizontal line, `insideTop*` below it, `*Left`/`*Right` to that end (or that side of a vertical line).
+ */
+function ReferenceLabelChip({ viewBox, text, color, surface, vertical, position = '' }: {
   viewBox?: unknown;
   text: string;
   color: string;
   surface: string;
-  vertical: boolean
+  vertical: boolean;
+  position?: string
 }) {
-  const box = viewBox as { x?: number; y?: number; width?: number } | undefined
+  const box = viewBox as { x?: number; y?: number; width?: number; height?: number } | undefined
   if (box?.x === undefined || box.y === undefined) {
     return null
   }
-  const x = vertical ? box.x : box.x + (box.width ?? 0)
-  // A line near the top of the plot has no room for the chip above it; draw it below instead.
-  const y = vertical ? Math.max(box.y - 2, 12) : box.y >= 14 ? box.y - 3 : box.y + 13
   const width = 6.5 * text.length + 8
+  let x: number
+  let y: number
+  let anchor: 'start' | 'middle' | 'end'
+  if (vertical) {
+    anchor = position.endsWith('Left') ? 'end' : position.endsWith('Right') ? 'start' : 'middle'
+    x = box.x + (anchor === 'end' ? -4 : anchor === 'start' ? 4 : 0)
+    y = position.startsWith('insideBottom') ? box.y + (box.height ?? 0) - 4 : Math.max(box.y - 2, 12)
+  } else {
+    const left = position.endsWith('Left')
+    anchor = left ? 'start' : 'end'
+    x = left ? box.x : box.x + (box.width ?? 0)
+    // A line near the top of the plot has no room for the chip above it; draw it below instead.
+    y = !position.startsWith('insideTop') && box.y >= 14 ? box.y - 3 : box.y + 13
+  }
+  const rectX = anchor === 'start' ? x : anchor === 'end' ? x - width : x - width / 2
   return (
     <g>
-      <rect x={vertical ? x - width / 2 : x - width} y={y - 11} width={width} height={14} rx={2} fill={surface} />
-      <text x={x} y={y} textAnchor={vertical ? 'middle' : 'end'} fill={color} fontSize={12} fontWeight={500}>{text}</text>
+      <rect x={rectX} y={y - 11} width={width} height={14} rx={2} fill={surface} />
+      <text x={x} y={y} textAnchor={anchor} fill={color} fontSize={12} fontWeight={500}>{text}</text>
     </g>
   )
 }
@@ -378,15 +403,16 @@ type ReferenceLabelPosition = NonNullable<ChartReferenceLineProps['labelPosition
 
 // Horizontal lines (y) that sit close together stack their labels, so spread
 // them across the line ends first; vertical lines (x) spread top/bottom first.
-const Y_LINE_LABEL_CYCLE: ReferenceLabelPosition[] = ['insideBottomLeft', 'insideBottomRight', 'insideTopLeft', 'insideTopRight']
-const X_LINE_LABEL_CYCLE: ReferenceLabelPosition[] = ['insideBottomLeft', 'insideTopLeft', 'insideBottomRight', 'insideTopRight']
+// Each cycle starts where the IDE draws the label (right end above the line; top of a vertical line).
+const Y_LINE_LABEL_CYCLE: ReferenceLabelPosition[] = ['insideBottomRight', 'insideBottomLeft', 'insideTopRight', 'insideTopLeft']
+const X_LINE_LABEL_CYCLE: ReferenceLabelPosition[] = ['insideTop', 'insideBottom', 'insideTopRight', 'insideBottomRight']
 
 /**
- * Gives reference lines whose values are within `minGap` of the previous one
- * a different `labelPosition`, cycling through four corners, so their labels
+ * Gives each run of reference lines within `minGap` of the previous one a
+ * different `labelPosition`, cycling through four corners, so their labels
  * stop overlapping. `minGap` is in data units (default: 5% of the largest
  * absolute line value). Lines with an explicit `labelPosition`, or far from
- * their neighbors, keep Mantine's default. Order of `lines` is preserved.
+ * their neighbors, keep the default. Order of `lines` is preserved.
  */
 export function staggerReferenceLines(
   lines: ChartReferenceLineProps[] | undefined,
@@ -403,12 +429,19 @@ export function staggerReferenceLines(
     .sort((a, b) => a.value - b.value)
   const out = [...lines]
   let slot = 0
+  const place = ({ line, index }: { line: ChartReferenceLineProps; index: number }, at: number) => {
+    const cycle = line.x !== undefined ? X_LINE_LABEL_CYCLE : Y_LINE_LABEL_CYCLE
+    const moved = { ...line, labelPosition: cycle[at % cycle.length] }
+    const chip = chipLabels.get(line)
+    out[index] = chip ? chipLine(moved, chip.label, chip.surface) : moved
+  }
   for (let i = 1; i < order.length; i++) {
     slot = order[i].value - order[i - 1].value <= gap ? slot + 1 : 0
+    if (slot === 1) {
+      place(order[i - 1], 0)
+    }
     if (slot > 0) {
-      const { line, index } = order[i]
-      const cycle = line.x !== undefined ? X_LINE_LABEL_CYCLE : Y_LINE_LABEL_CYCLE
-      out[index] = { ...line, labelPosition: cycle[slot % cycle.length] }
+      place(order[i], slot)
     }
   }
   return out

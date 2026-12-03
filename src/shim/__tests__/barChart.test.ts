@@ -113,17 +113,17 @@ describe('staggerReferenceLines', () => {
       { y: 102, label: 'p90' },
     ]
     expect(staggerReferenceLines(lines)?.map(l => [l.label, l.labelPosition])).toEqual([
-      ['target', 'insideBottomRight'],
+      ['target', 'insideBottomLeft'],
       ['floor', undefined],
-      ['avg', undefined],
-      ['p90', 'insideTopLeft'],
+      ['avg', 'insideBottomRight'],
+      ['p90', 'insideTopRight'],
     ])
   })
 
   it('moves close vertical lines top/bottom first, honoring minGap', () => {
     const lines = [{ x: 3, label: 'a' }, { x: 4, label: 'b' }]
     expect(staggerReferenceLines(lines)?.[1].labelPosition).toBeUndefined()
-    expect(staggerReferenceLines(lines, 1)?.[1].labelPosition).toBe('insideTopLeft')
+    expect(staggerReferenceLines(lines, 1)?.map(l => l.labelPosition)).toEqual(['insideTop', 'insideBottom'])
   })
 
   it('keeps an explicit labelPosition and staggers equal values', () => {
@@ -132,7 +132,7 @@ describe('staggerReferenceLines', () => {
       { y: 0, label: 'b' },
       { y: 0, label: 'c', labelPosition: 'top' as const },
     ]
-    expect(staggerReferenceLines(lines)?.map(l => l.labelPosition)).toEqual([undefined, 'insideBottomRight', 'top'])
+    expect(staggerReferenceLines(lines)?.map(l => l.labelPosition)).toEqual(['insideBottomRight', 'insideBottomLeft', 'top'])
   })
 
   it('is not applied to SDK reference lines', () => {
