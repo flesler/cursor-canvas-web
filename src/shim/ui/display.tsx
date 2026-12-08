@@ -1,10 +1,12 @@
 import { Alert, Badge, Text as MantineText } from '@mantine/core'
 import type { CalloutProps, PillProps, StatProps } from '../../superset/shim-props.js'
-import { toneColor, toneHex } from '../theme'
+import { toneColor } from '../theme'
 import { useHostTheme } from '../use-tokens'
+import { useToneHex } from '../chart-shared'
 
 export function Stat({ value, label, tone, style, ...rest }: StatProps) {
   const host = useHostTheme()
+  const tones = useToneHex()
   return (
     <div style={style} {...rest}>
       <MantineText
@@ -13,7 +15,7 @@ export function Stat({ value, label, tone, style, ...rest }: StatProps) {
         lh={1.2}
         data-canvas-stat-value=""
         style={{
-          color: tone ? toneHex[tone] : host.text.primary,
+          color: tone ? tones[tone] : host.text.primary,
           fontFamily: host.typography.fontFamily,
         }}
       >

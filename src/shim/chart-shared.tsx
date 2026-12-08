@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { LegendProps, XAxisProps, YAxisProps } from 'recharts'
 import { Label } from 'recharts'
 import type { BarChartProps } from '../superset/index'
-import { toneHex } from './theme'
+import { resolveToneHex, toneHex } from './theme'
 import { useHostTheme } from './use-tokens'
 
 export type {
@@ -40,14 +40,20 @@ export const CHART_LEGEND_STYLES = {
   legend: { justifyContent: 'center' },
 } as const
 
+export function useToneHex(): Record<string, string> {
+  const theme = useHostTheme()
+  return resolveToneHex(theme.brand, theme.chart.palette)
+}
+
 export function useSeriesColor(): (
   tone: ChartTone | undefined,
   index: number,
 ) => string {
   const theme = useHostTheme()
   const sequence = theme.chart.sequence
+  const tones = resolveToneHex(theme.brand, theme.chart.palette)
   return (tone, index) =>
-    tone ? toneHex[tone] : sequence[index % sequence.length]
+    tone ? tones[tone] : sequence[index % sequence.length]
 }
 
 export function useChartColorProps(): { textColor: string; barLabelColor: string; surfaceColor: string } {
@@ -109,6 +115,7 @@ export function formatValue(value: number): string {
 export function mantineReferenceLines(
   lines: ChartReferenceLine[] | undefined,
   horizontal: boolean,
+  tones: Record<string, string> = toneHex,
 ): ChartReferenceLineProps[] | undefined {
   if (!lines?.length) {
     return undefined
@@ -116,7 +123,7 @@ export function mantineReferenceLines(
   return lines.map(line => ({
     ...(horizontal ? { x: line.value } : { y: line.value }),
     label: line.label,
-    color: line.tone ? toneHex[line.tone] : toneHex.neutral,
+    color: line.tone ? tones[line.tone] : tones.neutral,
   }))
 }
 
@@ -213,10 +220,11 @@ export function valueAxisChartProps(
     stacked?: boolean;
     normalized?: boolean;
     /** Background for the IDE's reference label chips; omit for Mantine's bare labels. */
-    labelSurface?: string
+    labelSurface?: string;
+    tones?: Record<string, string>
   },
 ): AxisChartProps {
-  const lines = mantineReferenceLines(opts.referenceLines, !!opts.horizontal)
+  const lines = mantineReferenceLines(opts.referenceLines, !!opts.horizontal, opts.tones)
   const ref = opts.labelSurface ? withLabelChips(lines, opts.labelSurface) : lines
   if (opts.stacked || opts.normalized) {
     return opts.horizontal ? { referenceLines: ref } : { yAxisProps: VALUE_Y_AXIS, referenceLines: ref }

@@ -2,7 +2,7 @@ import type { LineChartCurveType } from '@mantine/charts'
 import { AreaChart, LineChart as MantineLineChart } from '@mantine/charts'
 import '@mantine/charts/styles.css'
 import type { LineChartProps } from '../superset/index'
-import { categoryAxisProps, CHART_LEGEND_PROPS, CHART_LEGEND_STYLES, CHART_TOOLTIP_PROPS, reshapeLineChartData, toMantineSeries, useChartColorProps, useMeasuredWidth, VERTICAL_RIGHT_MARGIN, useSeriesColor, valueAxisChartProps, valueFormatter } from './chart-shared'
+import { categoryAxisProps, CHART_LEGEND_PROPS, CHART_LEGEND_STYLES, CHART_TOOLTIP_PROPS, reshapeLineChartData, toMantineSeries, useChartColorProps, useMeasuredWidth, VERTICAL_RIGHT_MARGIN, useSeriesColor, useToneHex, valueAxisChartProps, valueFormatter } from './chart-shared'
 
 export function LineChart({
   categories = [],
@@ -21,6 +21,7 @@ export function LineChart({
   ...rest
 }: LineChartProps) {
   const seriesColor = useSeriesColor()
+  const tones = useToneHex()
   const { ref, width } = useMeasuredWidth<HTMLDivElement>()
   const chartColors = useChartColorProps()
   const data = reshapeLineChartData(categories, series)
@@ -45,6 +46,7 @@ export function LineChart({
     referenceLines,
     horizontal: false,
     labelSurface: chartColors.surfaceColor,
+    tones,
   })
   const common = {
     h: height,

@@ -13,32 +13,39 @@ try {
   // Sandboxed iframe without allow-same-origin; useCanvasState reads globalThis.__canvasJsonState.
 }
 
-const pkg = {"name":"@flesler/open-canvas","version":"1.13.1","description":"Agent-friendly canvas visuals (charts, tables, UI) from .canvas.tsx to HTML, PNG, PDF, JPG, or IDE-ready canvas","type":"module","license":"MIT","repository":"github:flesler/open-canvas","bin":{"open-canvas":"./bin/open-canvas.js"},"engines":{"node":">=22.12.0","npm":">=10.0.0"},"scripts":{"build":"npm run build:cli","check:lock":"node --experimental-strip-types src/check-package-lock.ts","build:cli":"tsc -b tsconfig.cli.json --clean && tsc -b tsconfig.cli.json && find dist -name '*.d.ts' -delete && rm -rf dist/scripts dist/canvas-sdk-hash.js","build:github-pages":"npm run build:cli && bash bin/build-github-pages.sh","prepublishOnly":"npm run build:cli","prepare":"[ \"$CI\" != \"true\" ] && [ -d node_modules/husky ] && husky || true","eslint":"eslint --cache --cache-strategy content","lint":"npm run eslint -- 'src/**/*.ts' 'src/**/*.tsx' 'example/**/*.canvas.tsx'","lint:fix":"npm run lint -- --fix","vitest":"VITE_CJS_IGNORE_WARNING=true vitest","test":"npm run test:types && npm run test:unit","test:smoke":"bin/smoke.sh","test:smoke:global":"bin/smoke.sh --global","test:smoke:both":"bin/smoke.sh --both","test:contract":"bin/contract.sh","test:verify-canvases":"npm run build:cli && bash bin/verify-canvases.sh","test:unit":"npm run vitest -- run","test:types:cli":"tsc -p tsconfig.cli.json --noEmit","test:types:app":"tsc -p tsconfig.json","test:types":"npm run test:types:cli && npm run test:types:app","test:unit:min":"MINIMAL=1 npm run test:unit","test:unit:verbose":"VERBOSE=1 npm run test:unit","lint:full":"bin/parallel-run.sh test:types:cli test:types:app lint:fix","lint:full:silent":"bin/parallel-run.sh --silent test:types:cli test:types:app lint:fix && echo LINT OK","example:screenshot":"npm run build:cli && node dist/cli.js generate example/demo.canvas.tsx --title 'Open Canvas — SDK Showcase' --formats png --theme light --width 1280 && cp example/out/showcase.png docs/showcase-light.png && node dist/cli.js generate example/demo.canvas.tsx --title 'Open Canvas — SDK Showcase' --formats png --theme dark --width 1280 && cp example/out/showcase.png docs/showcase-dark.png","example:cursor":"npm run build:cli && node dist/cli.js generate example/demo.canvas.tsx --formats cursor","test:pack":"bash bin/check-npm-pack.sh","ci:local":"npm run build:cli && npm run lint:full && npm test && npm run test:pack && npm run test:contract && npm run test:smoke","agent:stop":"npm run -s lint:full:silent","changelog":"auto-changelog --commit-limit 100 --hide-credit"},"dependencies":{"@flesler/cursor-canvas-web":"^1.6.0","@mantine/charts":"^8.3.18","@mantine/core":"^8.3.18","@types/react":"^19.3.0","@types/react-dom":"^19.3.0","@vitejs/plugin-react":"^5.2.0","commander":"^13.1.0","d3-dsv":"^3.0.1","playwright":"^1.64.0","postcss":"^8.5.32","purgecss":"^7.0.2","react":"^19.3.0","react-dom":"^19.3.0","recharts":"^3.10.1","ts-morph":"^28.0.0","typescript":"^5.9.3","vite":"^7.3.7","vite-plugin-singlefile":"^2.3.3","yaml":"^2.9.1"},"devDependencies":{"@eslint/js":"^10.0.1","@stylistic/eslint-plugin":"^5.10.0","@types/d3-dsv":"^3.0.7","@types/node":"^22.10.0","@typescript-eslint/eslint-plugin":"^8.68.0","@typescript-eslint/parser":"^8.68.0","auto-changelog":"^2.6.0","eslint":"^10.9.1","eslint-plugin-import-newlines":"^2.0.0","eslint-plugin-unused-imports":"^4.4.1","husky":"^9.1.7","jiti":"^2.7.0","tsx":"^4.21.0","type-fest":"^5.4.5","vitest":"^4.1.11"},"files":["bin/open-canvas.js","dist/**/*.js","LICENSE","src/shell","src/types","src/vendor/skill-bundle/**"]}
+const pkg = {"name":"@flesler/open-canvas","version":"3.8.0","description":"Agent-friendly canvas visuals (charts, tables, UI) from .canvas.tsx to HTML, PNG, PDF, JPG, or IDE-ready canvas","type":"module","license":"MIT","repository":{"type":"git","url":"git+https://github.com/flesler/open-canvas.git"},"bin":{"open-canvas":"bin/open-canvas.js"},"main":"./dist/index.js","types":"./dist/index.d.ts","exports":{".":{"types":"./dist/index.d.ts","import":"./dist/index.js"}},"engines":{"node":">=22.12.0","npm":">=10.0.0"},"scripts":{"build":"npm run build:cli","check:lock":"node --experimental-strip-types src/check/packageLock.ts","build:cli":"tsup","build:github-pages":"npm run build:cli && bash bin/build-github-pages.sh","prepublishOnly":"npm run build:cli","prepare":"[ \"$CI\" != \"true\" ] && [ -d node_modules/husky ] && husky || true","eslint":"eslint --cache --cache-strategy content","lint":"npm run eslint -- 'src/**/*.ts' 'src/**/*.tsx' 'example/*.canvas.tsx'","lint:fix":"npm run lint -- --fix","tsup":"tsup","vitest":"VITE_CJS_IGNORE_WARNING=true vitest","check":"bin/parallel-run.sh lint:full test:unit","test":"npm run test:types && npm run test:unit","test:smoke":"bin/smoke.sh","test:smoke:global":"bin/smoke.sh --global","test:smoke:both":"bin/smoke.sh --both","test:contract":"bin/contract.sh","test:verify-canvases":"npm run build:cli && bash bin/verify-canvases.sh","test:unit":"npm run vitest -- run","test:e2e":"E2E=1 npm run vitest -- run","test:types:cli":"mkdir -p .cache && tsc -p tsconfig.cli.json --incremental --tsBuildInfoFile .cache/cli.tsbuildinfo","test:types:app":"mkdir -p .cache && tsc -p tsconfig.json --incremental --tsBuildInfoFile .cache/app.tsbuildinfo","test:types":"bin/parallel-run.sh test:types:cli test:types:app","test:unit:min":"MINIMAL=1 npm run test:unit","test:unit:verbose":"VERBOSE=1 npm run test:unit","lint:full":"bin/parallel-run.sh test:types:cli test:types:app lint:fix","lint:full:silent":"bin/parallel-run.sh --silent test:types:cli test:types:app lint:fix && echo LINT OK","example:screenshot":"npm run build:cli && node dist/cli.js generate example/demo.canvas.tsx --title 'Open Canvas — SDK Showcase' --formats png --theme light --width 1280 --selector '#section-guides' --render-options '{\"page\":{\"deviceScaleFactor\":2}}' -n showcase-hero && cp example/out/showcase-hero.png docs/showcase-hero.png && node dist/cli.js generate example/demo.canvas.tsx --title 'Open Canvas — SDK Showcase' --formats png --theme light --width 1280 --render-options '{\"page\":{\"deviceScaleFactor\":2}}' && cp example/out/showcase.png docs/showcase-light.png && node dist/cli.js generate example/demo.canvas.tsx --title 'Open Canvas — SDK Showcase' --formats png --theme dark --width 1280 --render-options '{\"page\":{\"deviceScaleFactor\":2}}' && cp example/out/showcase.png docs/showcase-dark.png","example:cursor":"npm run build:cli && node dist/cli.js generate example/demo.canvas.tsx --formats cursor","test:pack":"bash bin/check-npm-pack.sh","ci":"npm run build:cli && npm run check && npm run test:pack && npm run test:contract && npm run test:smoke","ci:local":"npm run ci && npm run test:e2e","verify:lockfile":"npm ci","agent:stop":"npm run -s lint:full:silent","changelog":"auto-changelog --commit-limit 100 --hide-credit"},"dependencies":{"@flesler/cursor-canvas-web":"^2.2.1","@mantine/charts":"^8.3.18","@mantine/core":"^8.3.18","@svgr/core":"^8.1.0","@svgr/plugin-jsx":"^8.1.0","@types/react":"^19.3.0","@types/react-dom":"^19.3.0","@vitejs/plugin-react":"^5.2.0","axe-core":"^4.14.1","d3-dsv":"^3.0.1","playwright":"^1.64.0","postcss":"^8.5.32","purgecss":"^9.1.0","react":"^19.3.0","react-dom":"^19.3.0","recharts":"^3.10.1","trpc-cli":"^0.17.1","ts-morph":"^28.0.0","typescript":"^5.9.3","vite":"^7.3.7","vite-plugin-singlefile":"^2.3.3","vite-plugin-svgr":"^4.5.0","yaml":"^2.9.1","zod":"^4.6.7"},"devDependencies":{"@eslint/js":"^10.0.1","@stylistic/eslint-plugin":"^5.10.0","@types/d3-dsv":"^3.0.7","@types/node":"^22.10.0","@typescript-eslint/eslint-plugin":"^8.68.0","@typescript-eslint/parser":"^8.68.0","auto-changelog":"^2.6.0","eslint":"^10.9.1","eslint-plugin-import-newlines":"^2.0.0","eslint-plugin-unused-imports":"^4.4.1","husky":"^9.1.7","jiti":"^2.7.0","tsup":"^8.5.1","tsx":"^4.21.0","type-fest":"^5.4.5","vitest":"^4.1.11"},"files":["bin/open-canvas.js","dist/cli.js","dist/index.js","dist/index.d.ts","LICENSE","src/shell","src/types","src/vendor/skill-bundle/**"]}
 const daily = [{"date":"2026-10-05","deploys":"582","totalDurationP90Sec":"388"},{"date":"2026-10-06","deploys":"601","totalDurationP90Sec":"401"},{"date":"2026-10-07","deploys":"593","totalDurationP90Sec":"395"},{"date":"2026-10-08","deploys":"612","totalDurationP90Sec":"407"},{"date":"2026-10-09","deploys":"598","totalDurationP90Sec":"412"},{"date":"2026-10-10","deploys":"604","totalDurationP90Sec":"418"},{"date":"2026-10-11","deploys":"597","totalDurationP90Sec":"421"}]
 const deployEvents = [{"date":"2026-10-09","app":"app-aurora-7f3","durationSec":2847},{"date":"2026-10-10","app":"app-mint-2c1","durationSec":2292},{"date":"2026-10-11","app":"app-orbit-9aa","durationSec":1904}]
 const outlierRows = [{"app":"app-aurora-7f3","stack":"node-20","total":"47m 27s","peak_rss":"4.6 GB","files_pack":"892k"},{"app":"app-mint-2c1","stack":"dockerfile","total":"38m 12s","peak_rss":"3.9 GB","files_pack":"1.1M"},{"app":"app-orbit-9aa","stack":"python-3.12","total":"31m 44s","peak_rss":"3.2 GB","files_pack":"214k"},{"app":"app-harbor-4d8","stack":"ruby-3.3","total":"28m 06s","peak_rss":"2.8 GB","files_pack":"156k"},{"app":"app-crest-1b0","stack":"go-1.22","total":"24m 51s","peak_rss":"2.4 GB","files_pack":"98k"},{"app":"app-lumen-6e2","stack":"node-20","total":"22m 33s","peak_rss":"3.1 GB","files_pack":"402k"},{"app":"app-pine-8c4","stack":"dockerfile","total":"21m 18s","peak_rss":"2.9 GB","files_pack":"678k"},{"app":"app-drift-3f7","stack":"python-3.12","total":"19m 57s","peak_rss":"2.6 GB","files_pack":"187k"}]
 const phaseRssMb = {"rows":[{"phase":"clone","p90":680},{"phase":"deps","p90":1843},{"phase":"compile","p90":2104},{"phase":"assets","p90":1320},{"phase":"pack","p90":918},{"phase":"release","p90":520}]}
+const GithubLogo = (props: any) => <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" {...props}><path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A8.013 8.013 0 0 1 0 8c0-4.42 3.58-8 8-8Z" /></svg>;
 const report = {"meta":{"title":"Build plane — 7-day OLAP","periodStart":"2026-10-05","periodEnd":"2026-10-11","deployCount":4187},"kpis":[{"label":"Deploys (7d)","value":"4,187","hint":"successful only"},{"label":"Total duration p50","value":"89s","hint":"wall clock"},{"label":"Total duration p90","value":"412s","hint":"wall clock"},{"label":"Total duration max","value":"47m 27s","hint":"single outlier"},{"label":"Peak RSS p90","value":"2.1 GB","hint":"compile phase"},{"label":"Files (deps) p90","value":"118k","hint":"workspace"}],"durationByPhase":{"rows":[{"phase":"clone","p50":11.6,"p90":27.8},{"phase":"deps","p50":44.2,"p90":211.4},{"phase":"compile","p50":37.1,"p90":164.7},{"phase":"assets","p50":21.3,"p90":94.2},{"phase":"pack","p50":7.8,"p90":23.6},{"phase":"release","p50":5.9,"p90":13.8}]}}
 type PhaseRssMb = {
   rows: { phase: string; p90: number }[]
 }
 
-const repoUrl = `https://github.com/${pkg.repository.replace(/^github:/, '')}`
+const repoSlug = pkg.repository.url
+  .replace(/^git\+https:\/\/github\.com\//, '')
+  .replace(/\.git$/, '')
+const repoUrl = `https://github.com/${repoSlug}`
 const shimDep = pkg.dependencies['@flesler/cursor-canvas-web']
 
-/** GitHub Pages: paired `index` / `dark` html + pdf in `.cache/github-pages`. */
+/** GitHub Pages: paired `index` / `dark` html + pdf, plus `index.md`, in `.cache/github-pages`. */
 function ExportThemeToggleLink() {
   const { kind, text } = useHostTheme()
   const dark = kind === 'dark'
   const link = { color: text.link }
   return (
-    <div className="hide-for-pdf">
+    <div className="hide-for-pdf" style={{ display: 'contents' }}>
       <Row gap={12} align="center">
         <a href={dark ? './' : './dark.html'} target="_self" style={link}>
           {dark ? 'Light mode' : 'Dark mode'}
         </a>
         <a href={dark ? './dark.pdf' : './index.pdf'} download style={link}>
           Download PDF
+        </a>
+        <a href="./index.md" style={link}>
+          Markdown
         </a>
       </Row>
     </div>
@@ -59,8 +66,6 @@ const OUTLIER_TABLE = {
   ]),
 }
 
-/* --------------------------------------------------------------- demo data */
-
 const LATENCY: ChartSeries[] = [
   { name: 'p50', data: [120, 110, 130, 105, 98, 112], tone: 'info' },
   { name: 'p95', data: [320, 410, 380, 350, 300, 290], tone: 'warning' },
@@ -68,10 +73,9 @@ const LATENCY: ChartSeries[] = [
 const REQUESTS: ChartSeries[] = [
   { name: 'IDE', data: [40, 52, 48, 61, 55, 67], tone: 'info' },
   { name: 'CLI', data: [12, 18, 15, 20, 22, 19], tone: 'success' },
-  { name: 'Cloud', data: [8, 9, 14, 11, 16, 21], tone: 'neutral' },
+  { name: 'Cloud', data: [8, 9, 14, 11, 16, 21] },
 ]
 const CATEGORIES = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
-
 const UPTIME: ChartSeries[] = [
   {
     name: 'uptime %',
@@ -82,7 +86,7 @@ const UPTIME: ChartSeries[] = [
 const TRAFFIC_SHARE: ChartSeries[] = [
   { name: 'Web', data: [40, 45, 50], tone: 'info' },
   { name: 'API', data: [35, 30, 25], tone: 'success' },
-  { name: 'Batch', data: [25, 25, 25], tone: 'neutral' },
+  { name: 'Batch', data: [25, 25, 25] },
 ]
 const SHARE_WEEKS = ['W1', 'W2', 'W3']
 
@@ -145,7 +149,7 @@ const TODOS_SELECTABLE: TodoItem[] = [
   },
   {
     id: '7',
-    content: 'Run contract + verify on every SDK bump',
+    content: 'Run contract + check on every SDK bump',
     status: 'pending',
   },
 ]
@@ -220,24 +224,24 @@ const DAG = computeDAGLayout({
   padding: 32,
 })
 
-/* -------------------------------------------------------------- subsections */
-
 function Section({
   title,
   id,
+  'aria-label': ariaLabel,
   children,
 }: {
-  title: string;
+  title?: string;
   id?: string;
+  'aria-label'?: string;
   children: StackProps['children']
 }) {
   return (
-    <div id={id}>
+    <section id={id} aria-label={ariaLabel}>
       <Stack gap={10}>
-        <H2>{title}</H2>
+        {title ? <H2>{title}</H2> : null}
         {children}
       </Stack>
-    </div>
+    </section>
   )
 }
 
@@ -503,8 +507,6 @@ function SequenceDiagram() {
   )
 }
 
-/* --------------------------------------------------------------------- main */
-
 export default function ShowcaseCanvas() {
   const dispatch = useCanvasAction()
   const [env, setEnv] = useCanvasState('show.env', 'production')
@@ -574,23 +576,33 @@ export default function ShowcaseCanvas() {
   return (
     <Stack gap={20}>
       <style>{'@media print { .hide-for-pdf { display: none !important; } }'}</style>
-      {/* Header --------------------------------------------------------- */}
-      <Row gap={12} align="center">
-        <H1>Cursor Canvas SDK showcase</H1>
-        <Spacer />
-        <ExportThemeToggleLink />
-        <Link href={repoUrl}>open-canvas</Link>
-      </Row>
+      <Section id="section-intro">
+        <Stack gap={12}>
+          <Row gap={12} align="center" justify="space-between" style={{ width: '100%' }}>
+            <H1>Cursor Canvas SDK showcase</H1>
+            <Row gap={12} align="center">
+              <ExportThemeToggleLink />
+              <Row gap={6} align="center">
+                <GithubLogo
+                  width={16}
+                  height={16}
+                  style={{ color: theme.text.link, flexShrink: 0 }}
+                  aria-hidden
+                />
+                <Link href={repoUrl}>open-canvas</Link>
+              </Row>
+            </Row>
+          </Row>
+          <Text tone="secondary">
+            <Code>cursor/canvas</Code> gallery — shim <Code>{shimDep}</Code>,{' '}
+            <Code>./data/*</Code> sidecars.
+          </Text>
+        </Stack>
+      </Section>
 
-      <Text tone="secondary">
-        Full <Code>cursor/canvas</Code> gallery — <Code>../package.json</Code>,{' '}
-        <Code>./data/*</Code> (JSON, YAML, TSV, CSV, JSONL).
-      </Text>
-
-      {/* How it works (stepped explanation, not a callout) -------------- */}
-      <Section title="How it works">
-        <Grid columns={3} gap={12}>
-          {STEPS.slice(0, 3).map(step => (
+      <Section id="section-how-it-works" title="How it works">
+        <Grid columns={2} gap={12}>
+          {STEPS.map(step => (
             <Card key={step.n}>
               <CardBody>
                 <Stack gap={6}>
@@ -606,31 +618,34 @@ export default function ShowcaseCanvas() {
         </Grid>
       </Section>
 
-      {/* Stats ---------------------------------------------------------- */}
-      <Grid columns={3} gap={12}>
-        <Card>
-          <CardBody>
-            <Stat value="35" label="Components" tone="info" />
-          </CardBody>
-        </Card>
-        <Card>
-          <CardBody>
-            <Stat value="3" label="Hooks" tone="success" />
-          </CardBody>
-        </Card>
-        <Card>
-          <CardBody>
-            <Stat value="1" label="Source of truth" />
-          </CardBody>
-        </Card>
-      </Grid>
-
-      {/* Charts, tables & context --------------------------------------- */}
+      <Section id="section-stats" aria-label="SDK surface counts">
+        <Grid columns={3} gap={12}>
+          <Card>
+            <CardBody>
+              <Stat value="35" label="Components" tone="info" />
+            </CardBody>
+          </Card>
+          <Card>
+            <CardBody>
+              <Stat value="3" label="Hooks" tone="success" />
+            </CardBody>
+          </Card>
+          <Card>
+            <CardBody>
+              <Stat value="1" label="Source of truth" />
+            </CardBody>
+          </Card>
+        </Grid>
+      </Section>
       <Section id="section-charts" title="Charts, tables & context">
         <Stack gap={12}>
           <Row gap={8} wrap>
             {(['charts', 'table', 'context'] as const).map(key => (
-              <Pill key={key} active={tab === key} onClick={() => setTab(key)}>
+              <Pill
+                key={key}
+                active={tab === key}
+                onClick={() => setTab(key)}
+              >
                 {key}
               </Pill>
             ))}
@@ -646,7 +661,9 @@ export default function ShowcaseCanvas() {
                       categories={CATEGORIES}
                       series={LATENCY}
                       height={SHOWCASE_CHART_HEIGHT}
-                      valueSuffix="ms"
+                      referenceLines={[
+                        { value: 200, label: '200ms', tone: 'neutral' },
+                      ]}
                     />
                   </CardBody>
                 </Card>
@@ -776,8 +793,7 @@ export default function ShowcaseCanvas() {
         </Stack>
       </Section>
 
-      {/* Chart axis / guides (exercises referenceLines, fill, normalized) */}
-      <Section title="Chart guides & axes">
+      <Section id="section-guides" title="Chart guides & axes">
         <Grid columns={2} gap={16}>
           <Card>
             <CardHeader>Uptime % (SLO line, fill, tight axis)</CardHeader>
@@ -787,7 +803,6 @@ export default function ShowcaseCanvas() {
                 series={UPTIME}
                 height={180}
                 fill
-                showValues
                 beginAtZero={false}
                 yMin={99}
                 yMax={100}
@@ -816,7 +831,7 @@ export default function ShowcaseCanvas() {
               <BarChart
                 categories={[
                   'Aurora north intake',
-                  'HUD memory pressure',
+                  'heap',
                   'Local-vs-CI divergence label',
                   'ship',
                 ]}
@@ -867,11 +882,9 @@ export default function ShowcaseCanvas() {
                 height={200}
                 fill
                 beginAtZero
-                valueSuffix=" GB"
-                showValues
               />
               <Text size="small" tone="tertiary">
-                Median reclaimed resources vs checkpoint (illustrative).
+                Median reclaimed GB vs checkpoint (illustrative).
               </Text>
             </CardBody>
           </Card>
@@ -882,13 +895,7 @@ export default function ShowcaseCanvas() {
             <CardBody>
               <BarChart
                 categories={SHARE_WEEKS}
-                series={[
-                  {
-                    name: 'Builds',
-                    data: [42, 51, 48],
-                    tone: 'neutral',
-                  },
-                ]}
+                series={[{ name: 'Builds', data: [42, 51, 48] }]}
                 height={160}
                 showValues={false}
               />
@@ -907,8 +914,7 @@ export default function ShowcaseCanvas() {
 
       <div aria-hidden style={{ breakBefore: 'page' }} />
 
-      {/* Graph ---------------------------------------------------------- */}
-      <Section title="Graph layout (computeDAGLayout)">
+      <Section id="section-graph" title="Graph layout (computeDAGLayout)">
         <Card>
           <CardBody>
             <Stack gap={8}>
@@ -922,7 +928,7 @@ export default function ShowcaseCanvas() {
         </Card>
       </Section>
 
-      <Section title="Sequence diagram (SVG)">
+      <Section id="section-sequence" title="Sequence diagram (SVG)">
         <Card>
           <CardBody>
             <Stack gap={8}>
@@ -936,8 +942,7 @@ export default function ShowcaseCanvas() {
         </Card>
       </Section>
 
-      {/* Diff ----------------------------------------------------------- */}
-      <Section title="Diff">
+      <Section id="section-diff" title="Diff">
         <Card collapsible defaultOpen>
           <CardHeader trailing={<DiffStats additions={1} deletions={1} />}>
             demo.canvas.tsx
@@ -952,8 +957,7 @@ export default function ShowcaseCanvas() {
         </Card>
       </Section>
 
-      {/* Disclosure & tasks -------------------------------------------- */}
-      <Section title="Disclosure & tasks">
+      <Section id="section-tasks" title="Disclosure & tasks">
         <Grid columns={2} gap={16} align="start">
           <Stack gap={8}>
             <CollapsibleSection
@@ -1001,8 +1005,7 @@ export default function ShowcaseCanvas() {
         </Grid>
       </Section>
 
-      {/* Typography + theme (half width each; stack on narrow viewports) ----- */}
-      <Section title="Typography & theme">
+      <Section id="section-typography" title="Typography & theme">
         <Grid
           columns="repeat(auto-fit, minmax(min(100%, 22rem), 1fr))"
           gap={16}
@@ -1150,7 +1153,7 @@ export default function ShowcaseCanvas() {
         </Grid>
       </Section>
 
-      <Section title="Host brand (Cursor vs Grok)">
+      <Section id="section-brand" title="Host brand (Cursor vs Grok)">
         <Stack gap={10}>
           <Row gap={8} wrap>
             <Pill active={theme.brand === 'cursor'}>brand: {theme.brand}</Pill>
@@ -1218,8 +1221,7 @@ export default function ShowcaseCanvas() {
 
       <div aria-hidden style={{ breakBefore: 'page' }} />
 
-      {/* Forms ---------------------------------------------------------- */}
-      <Section title="Forms (state persists via useCanvasState)">
+      <Section id="section-forms" title="Forms (state persists via useCanvasState)">
         <Card>
           <CardBody>
             <Stack gap={12}>
@@ -1313,7 +1315,7 @@ export default function ShowcaseCanvas() {
         </Card>
       </Section>
 
-      <Section title="Data imports (JSON, YAML, TSV, CSV, JSONL)">
+      <Section id="section-imports" title="Data imports (JSON, YAML, TSV, CSV, JSONL)">
         <Stack gap={12}>
           <Grid columns={3} gap={12}>
             <Card>
@@ -1381,7 +1383,6 @@ export default function ShowcaseCanvas() {
                     },
                   ]}
                   height={260}
-                  valueSuffix=" MB"
                 />
               </CardBody>
             </Card>
@@ -1413,7 +1414,6 @@ export default function ShowcaseCanvas() {
                     {
                       name: 'deploys',
                       data: daily.map(d => Number(d.deploys)),
-                      tone: 'neutral',
                     },
                   ]}
                   height={220}

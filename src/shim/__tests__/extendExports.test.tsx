@@ -59,6 +59,7 @@ describe('@flesler/cursor-canvas-web/extend', () => {
 
   it.each(['light', 'dark'] as const)('series colors match what a BarChart renders (%s)', (scheme) => {
     const { theme: host, seriesColor } = probeHooks(scheme)
+    const tones = extend.resolveToneHex(host.brand, host.chart.palette)
     expect(host.chart.sequence).toBe(
       host.brand === 'grok' ? extend.chartColorSequenceGrok : extend.chartColorSequence,
     )
@@ -74,26 +75,54 @@ describe('@flesler/cursor-canvas-web/extend', () => {
       scheme,
     )
     expect(legendSwatches(container)).toEqual([
-      css(extend.toneHex.success),
+      css(tones.success),
       css(seriesColor(undefined, 1)),
       css(host.chart.sequence[2]),
     ])
   })
 
-  it.each(['info', 'danger', 'warning', 'neutral'] as const)('toneHex.%s is the rendered LineChart tone color', (tone) => {
-    const { container } = renderWithProvider(
-      <LineChart
-        categories={['a', 'b']}
-        series={[
-          { name: 'a', data: [1, 2], tone },
-          { name: 'b', data: [2, 1], tone: 'success' },
-        ]}
-      />,
-    )
-    expect(legendSwatches(container)).toEqual([
-      css(extend.toneHex[tone]),
-      css(extend.toneHex.success),
-    ])
+  it.each(['info', 'danger', 'warning', 'neutral'] as const)(
+    'cursor brand LineChart tone %s matches toneHex',
+    (tone) => {
+      const { container } = renderWithProvider(
+        <LineChart
+          categories={['a', 'b']}
+          series={[
+            { name: 'a', data: [1, 2], tone },
+            { name: 'b', data: [2, 1], tone: 'success' },
+          ]}
+        />,
+      )
+      expect(legendSwatches(container)).toEqual([
+        css(extend.toneHex[tone]),
+        css(extend.toneHex.success),
+      ])
+    },
+  )
+
+  it('grok brand resolves chart tones from chart.palette', () => {
+    type Bridge = Window & { __cursorCanvas?: { state: { theme: object } } }
+    const win = window as Bridge
+    const prev = win.__cursorCanvas
+    win.__cursorCanvas = {
+      state: { theme: { kind: 'light', brand: 'grok' } },
+    }
+    try {
+      const { container } = renderWithProvider(
+        <LineChart
+          categories={['a', 'b']}
+          series={[
+            { name: 'ok', data: [1, 2], tone: 'success' },
+            { name: 'other', data: [2, 1] },
+          ]}
+        />,
+        'light',
+      )
+      expect(legendSwatches(container)[0]).toBe(css(extend.chartPaletteGrok.green))
+      expect(css(extend.chartPaletteGrok.green)).not.toBe(css(extend.toneHex.success))
+    } finally {
+      win.__cursorCanvas = prev
+    }
   })
 
   it('legend text color matches useChartColorProps', () => {

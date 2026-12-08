@@ -1,7 +1,7 @@
 import { BarChart as MantineBarChart } from '@mantine/charts'
 import '@mantine/charts/styles.css'
 import type { BarChartProps } from '../superset/index'
-import { barValueLabelProps, categoryAxisProps, CHART_LEGEND_PROPS, CHART_LEGEND_STYLES, CHART_TOOLTIP_PROPS, defaultShowBarValues, horizontalBarProps, horizontalBarValueLabelProps, reshapeLineChartData, toMantineSeries, useChartColorProps, useMeasuredWidth, VERTICAL_RIGHT_MARGIN, useSeriesColor, valueAxisChartProps, valueFormatter, verticalBarLabelProps, withPerCategoryBarColors } from './chart-shared'
+import { barValueLabelProps, categoryAxisProps, CHART_LEGEND_PROPS, CHART_LEGEND_STYLES, CHART_TOOLTIP_PROPS, defaultShowBarValues, horizontalBarProps, horizontalBarValueLabelProps, reshapeLineChartData, toMantineSeries, useChartColorProps, useMeasuredWidth, VERTICAL_RIGHT_MARGIN, useSeriesColor, useToneHex, valueAxisChartProps, valueFormatter, verticalBarLabelProps, withPerCategoryBarColors } from './chart-shared'
 
 export function BarChart({
   categories = [],
@@ -21,6 +21,7 @@ export function BarChart({
   ...rest
 }: BarChartProps) {
   const seriesColor = useSeriesColor()
+  const tones = useToneHex()
   const { ref, width } = useMeasuredWidth<HTMLDivElement>()
   const chartColors = useChartColorProps()
   const data = withPerCategoryBarColors(
@@ -38,6 +39,7 @@ export function BarChart({
     stacked,
     normalized,
     labelSurface: chartColors.surfaceColor,
+    tones,
   })
   const withBarValueLabel =
     !stacked &&

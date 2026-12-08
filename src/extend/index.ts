@@ -9,6 +9,8 @@
 export {
   /** Semantic tone → hex; the exact color charts, reference lines and diffs render for `tone`. */
   toneHex,
+  /** Brand-aware tone hex (cursor uses `toneHex`; Grok uses `chart.palette`). */
+  resolveToneHex,
   /** Semantic tone → Mantine color name, for Mantine components that take `color`. */
   toneColor,
   /** Default (cursor brand) chart series color sequence, used when a series has no `tone`. */
@@ -40,6 +42,8 @@ export {
   CHART_LEGEND_STYLES,
   /** Recharts tooltip props (keeps SDK `series[]` order). */
   CHART_TOOLTIP_PROPS,
+  /** Hook returning the active brand's tone → hex map. */
+  useToneHex,
   /** Hook returning `(tone, index) => color`: tone hex, else the brand series sequence. */
   useSeriesColor,
   /** Hook returning legend text and bar value label colors for the active theme. */

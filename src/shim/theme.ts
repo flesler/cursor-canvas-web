@@ -1,6 +1,7 @@
 /**
  * Design tokens + tone mappings for the shim (re-exports host token runtime).
  */
+import type { CanvasHostThemeBrand, ChartPalette } from './host-tokens'
 
 export {
   applyPrimaryColor,
@@ -74,4 +75,35 @@ export const toneColor: Record<string, string> = {
   added: 'green',
   deleted: 'red',
   renamed: 'indigo',
+}
+
+/** Chart palette keys for each semantic tone on non-cursor brands. */
+const TONE_PALETTE_KEY = {
+  success: 'green',
+  danger: 'darkAmber',
+  warning: 'goldenYellow',
+  info: 'blue',
+  neutral: 'muted',
+  added: 'green',
+  deleted: 'darkAmber',
+  renamed: 'indigo',
+} as const satisfies Record<keyof typeof toneHex, keyof ChartPalette>
+
+type TonePaletteSlice = {
+  [K in (typeof TONE_PALETTE_KEY)[keyof typeof TONE_PALETTE_KEY]]: string
+}
+
+/** Tone hex for charts and stats; cursor brand stays on the fixed `toneHex` map. */
+export function resolveToneHex(
+  brand: CanvasHostThemeBrand,
+  palette: TonePaletteSlice,
+): Record<string, string> {
+  if (brand !== 'grok') {
+    return toneHex
+  }
+  const out: Record<string, string> = { ...toneHex }
+  for (const [tone, key] of Object.entries(TONE_PALETTE_KEY)) {
+    out[tone] = palette[key]
+  }
+  return out
 }
