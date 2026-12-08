@@ -2,6 +2,17 @@
 
 ## [Unreleased]
 
+## [2.3.0]
+
+#### 2026-12-08
+
+##### Added
+- `resolveToneHex` and `useToneHex` on `/extend`: Grok maps semantic chart tones to `chart.palette`; cursor brand keeps the fixed `toneHex` map (pixel-identical to before).
+
+##### Changed
+- Charts, `Stat`, table row tints, and reference lines use brand-aware tone colors via `resolveToneHex`.
+- Demo canvas synced from open-canvas showcase; refreshed `docs/demo-*.png`.
+
 ## [2.2.1]
 
 #### 2026-12-04
