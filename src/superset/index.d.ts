@@ -1,52 +1,12 @@
 /**
- * `cursor/canvas` typings for this shim: the vendored Cursor SDK plus native
- * host attrs (`className`, `title`, `id`, `role`, `aria-*`, `data-*`, …) via
- * `DomForwardProps`. The IDE typechecks the SDK only and drops these attrs.
- * Chart knobs the SDK lacks belong on `@mantine/charts` / `recharts`.
+ * `cursor/canvas` typings for this shim: the vendored SDK plus `DomForwardProps`.
+ * The IDE typechecks the SDK only and drops host attrs.
  */
 import type { JSX } from 'react'
 
 export * from '../vendor/canvas-sdk/index.js'
 
 import type { BarChartProps, ButtonProps, CalloutProps, CardBodyProps, CardHeaderProps, CardProps, CheckboxProps, CodeProps, CollapsibleSectionProps, DiffStatsProps, DiffViewProps, DividerProps, GridProps, H1Props, H2Props, H3Props, IconButtonProps, LineChartProps, LinkProps, PieChartProps, PillProps, RowProps, SelectProps, StackProps, StatProps, SwatchProps, TableProps, TextAreaProps, TextInputProps, TextProps, TodoListCardProps, TodoListProps, ToggleProps, UsageBarProps } from './shim-props.js'
-
-export type {
-  BarChartProps,
-  ButtonProps,
-  CalloutProps,
-  CardBodyProps,
-  CardHeaderProps,
-  CardProps,
-  CheckboxProps,
-  CodeProps,
-  CollapsibleSectionProps,
-  DiffStatsProps,
-  DiffViewProps,
-  DividerProps,
-  DomForwardProps,
-  GridProps,
-  H1Props,
-  H2Props,
-  H3Props,
-  IconButtonProps,
-  LineChartProps,
-  LinkProps,
-  PieChartProps,
-  PillProps,
-  RowProps,
-  SelectProps,
-  StackProps,
-  StatProps,
-  SwatchProps,
-  TableProps,
-  TextAreaProps,
-  TextInputProps,
-  TextProps,
-  TodoListCardProps,
-  TodoListProps,
-  ToggleProps,
-  UsageBarProps,
-} from './shim-props.js'
 
 export declare function Stack(props: StackProps): JSX.Element
 export declare function Row(props: RowProps): JSX.Element
@@ -82,3 +42,5 @@ export declare function TodoList(props: TodoListProps): JSX.Element
 export declare function TodoListCard(props: TodoListCardProps): JSX.Element
 export declare function DiffStats(props: DiffStatsProps): JSX.Element
 export declare function DiffView(props: DiffViewProps): JSX.Element
+
+export type { BarChartProps, ButtonProps, CalloutProps, CardBodyProps, CardHeaderProps, CardProps, CheckboxProps, CodeProps, CollapsibleSectionProps, DiffStatsProps, DiffViewProps, DividerProps, DomForwardProps, GridProps, H1Props, H2Props, H3Props, IconButtonProps, LineChartProps, LinkProps, PieChartProps, PillProps, RowProps, SelectProps, StackProps, StatProps, SwatchProps, TableProps, TextAreaProps, TextInputProps, TextProps, TodoListCardProps, TodoListProps, ToggleProps, UsageBarProps } from './shim-props.js'
