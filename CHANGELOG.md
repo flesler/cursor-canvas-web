@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+## [2.3.1]
+
+#### 2026-12-09
+
+##### Changed
+- `cursor/canvas` barrels lead with the component exports. Prop-type re-exports are one line at the bottom, so the top of the file is the API.
+
 ## [2.3.0]
 
 #### 2026-12-08
