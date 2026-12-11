@@ -2,10 +2,10 @@
  * Shared chart data shaping and axis helpers (no @mantine/charts component imports).
  */
 import type { ChartReferenceLineProps } from '@mantine/charts'
-import type { RefObject } from 'react'
+import type { RefObject, SVGProps } from 'react'
 import { useEffect, useRef, useState } from 'react'
-import type { LegendProps, XAxisProps, YAxisProps } from 'recharts'
-import { Label } from 'recharts'
+import type { LegendProps, TextProps, XAxisProps, YAxisProps } from 'recharts'
+import { Label, Text } from 'recharts'
 import type { BarChartProps } from '../superset/index'
 import { resolveToneHex, toneHex } from './theme'
 import { useHostTheme } from './use-tokens'
@@ -325,12 +325,31 @@ export function useMeasuredWidth<T extends HTMLElement>(): { ref: RefObject<T>; 
 /** The IDE's x-axis labels for line and vertical bar charts: thinned to fit `width`, cut at 12 characters. */
 export function categoryAxisProps(categories: string[], width: number): { xAxisProps: Omit<XAxisProps, 'ref'> } {
   const stride = fitStride(categories.length, Math.max(width - VERTICAL_SIDE_MARGINS, 1), estLabelWidthPx(categories))
+  const format = (value: unknown, index: number) => (labelShown(categories.length, stride, index) ? truncateLabel(String(value)) : '')
   return {
     xAxisProps: {
       interval: 0,
-      tickFormatter: (value: unknown, index: number) => (labelShown(categories.length, stride, index) ? truncateLabel(String(value)) : ''),
+      tickFormatter: format,
+      tick: (props: CategoryTickProps) => categoryAxisTick(props, categories.length, format),
     },
   }
+}
+
+type CategoryTickProps = SVGProps<SVGTextElement> & { index?: number; payload?: { value?: unknown } }
+
+/**
+ * Chosen divergence from the Cursor SDK: the IDE centers the last x label on the last point, so a label
+ * wider than twice the 12px right margin is clipped at the chart edge ("Dec 7" reads "Dec :"). Here that
+ * label ends at its point instead; every other label keeps the IDE's centered placement.
+ */
+function categoryAxisTick({ index = 0, payload, ...props }: CategoryTickProps, count: number, format: (value: unknown, index: number) => string) {
+  const label = format(payload?.value, index)
+  const overhangs = index === count - 1 && (label.length * CATEGORY_LABEL_CHAR_WIDTH) / 2 > VERTICAL_RIGHT_MARGIN
+  return (
+    <Text {...(props as TextProps)} className="recharts-cartesian-axis-tick-value" transform="translate(0, 10)" fontSize={12} fill="currentColor" textAnchor={overhangs ? 'end' : props.textAnchor}>
+      {label}
+    </Text>
+  )
 }
 
 function horizontalCategoryAxisTick(

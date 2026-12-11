@@ -43,4 +43,15 @@ describe('categoryAxisProps', () => {
   it('cuts long labels at 12 characters', () => {
     expect(labels(['September 2026 total'], 1280)).toEqual(['September…'])
   })
+
+  it('ends the last label at its point when centering would clip it at the chart edge', () => {
+    const anchors = (categories: string[]) => {
+      const tick = categoryAxisProps(categories, 1280).xAxisProps.tick as (props: object) => { props: { textAnchor?: string; children?: string } }
+      return categories.map((value, index) => tick({ index, payload: { value }, textAnchor: 'middle' }).props)
+    }
+    const weeks = anchors(['Nov 30', 'Dec 7'])
+    expect(weeks.map(p => p.textAnchor)).toEqual(['middle', 'end'])
+    expect(weeks[1].children).toBe('Dec 7')
+    expect(anchors(['1', '2']).map(p => p.textAnchor)).toEqual(['middle', 'middle'])
+  })
 })

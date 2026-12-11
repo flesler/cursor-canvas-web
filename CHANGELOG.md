@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+##### Changed
+- Line and vertical bar charts end the last x label at its point when centering it would clip it at the chart edge (`Dec 7` no longer reads `Dec :`). This is a chosen divergence from the IDE, which clips it.
+
 ## [2.3.1]
 
 #### 2026-12-09
