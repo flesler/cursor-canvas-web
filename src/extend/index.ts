@@ -119,3 +119,10 @@ export {
 } from './format'
 
 export type { DurationUnit } from './format'
+
+export type { LibraryProp } from '../superset/shim-props.js'
+
+export {
+  /** Merge a `library` patch onto the props a wrapper is about to render. */
+  applyLibrary,
+} from '../shim/applyLibrary'

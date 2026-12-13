@@ -2,6 +2,7 @@ import { ChartLegend, PieChart as MantinePieChart } from '@mantine/charts'
 import '@mantine/charts/styles.css'
 import { lazy, Suspense, useState } from 'react'
 import type { PieChartProps } from '../superset/shim-props.js'
+import { applyLibrary } from './applyLibrary'
 import { useSeriesColor } from './chart-shared'
 import { useHostTheme } from './use-tokens'
 
@@ -75,7 +76,7 @@ export function PieChartLegend({ items, onHighlight }: {
   )
 }
 
-export function PieChart({ data = [], size = 200, donut, style, ...rest }: PieChartProps) {
+export function PieChart({ data = [], size = 200, donut, style, library, ...rest }: PieChartProps) {
   const [highlighted, setHighlighted] = useState<string | null>(null)
   const seriesColor = useSeriesColor()
   const mantineData = data.map((point, index) => ({
@@ -97,16 +98,19 @@ export function PieChart({ data = [], size = 200, donut, style, ...rest }: PieCh
         data={mantineData}
         size={size}
         highlighted={highlighted}
+        library={library}
       />
     </Suspense>
   ) : (
     <MantinePieChart
-      data={mantineData}
-      size={size}
-      withTooltip
-      withLabelsLine={false}
-      cellProps={cell => pieCellProps(cell.name)}
-      {...pieAngles}
+      {...applyLibrary({
+        data: mantineData,
+        size,
+        withTooltip: true,
+        withLabelsLine: false,
+        cellProps: (cell: { name: string }) => pieCellProps(cell.name),
+        ...pieAngles,
+      }, library)}
     />
   )
   return (

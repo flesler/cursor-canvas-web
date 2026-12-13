@@ -1,9 +1,10 @@
 import { Group, Divider as MantineDivider, Stack as MantineStack } from '@mantine/core'
 import type { DividerProps, GridProps, RowProps, StackProps } from '../../superset/shim-props.js'
+import { applyLibrary } from '../applyLibrary'
 
-export function Stack({ children, gap, style, ...rest }: StackProps) {
+export function Stack({ children, gap, style, library, ...rest }: StackProps) {
   return (
-    <MantineStack {...rest} gap={gap} style={style}>
+    <MantineStack {...applyLibrary({ ...rest, gap, style }, library)}>
       {children}
     </MantineStack>
   )
@@ -24,16 +25,19 @@ export function Row({
   justify = 'start',
   wrap = false,
   style,
+  library,
   ...rest
 }: RowProps) {
   return (
     <Group
-      {...rest}
-      gap={gap}
-      align={FLEX[align]}
-      justify={FLEX[justify]}
-      wrap={wrap ? 'wrap' : 'nowrap'}
-      style={style}
+      {...applyLibrary({
+        ...rest,
+        gap,
+        align: FLEX[align],
+        justify: FLEX[justify],
+        wrap: wrap ? 'wrap' : 'nowrap',
+        style,
+      }, library)}
     >
       {children}
     </Group>
@@ -44,27 +48,29 @@ export function Spacer() {
   return <div style={{ flex: 1 }} />
 }
 
-export function Grid({ children, columns, gap = 16, align, style, ...rest }: GridProps) {
+export function Grid({ children, columns, gap = 16, align, style, library, ...rest }: GridProps) {
   const gridTemplateColumns =
     typeof columns === 'number'
       ? `repeat(${columns}, minmax(0, 1fr))`
       : columns
   return (
     <div
-      {...rest}
-      style={{
-        display: 'grid',
-        gridTemplateColumns,
-        gap,
-        alignItems: align,
-        ...style,
-      }}
+      {...applyLibrary({
+        ...rest,
+        style: {
+          display: 'grid',
+          gridTemplateColumns,
+          gap,
+          alignItems: align,
+          ...style,
+        },
+      }, library)}
     >
       {children}
     </div>
   )
 }
 
-export function Divider({ style, ...rest }: DividerProps) {
-  return <MantineDivider {...rest} style={style} />
+export function Divider({ style, library, ...rest }: DividerProps) {
+  return <MantineDivider {...applyLibrary({ ...rest, style }, library)} />
 }

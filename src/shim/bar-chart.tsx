@@ -1,6 +1,7 @@
 import { BarChart as MantineBarChart } from '@mantine/charts'
 import '@mantine/charts/styles.css'
 import type { BarChartProps } from '../superset/index'
+import { applyLibrary } from './applyLibrary'
 import { barValueLabelProps, categoryAxisProps, CHART_LEGEND_PROPS, CHART_LEGEND_STYLES, CHART_TOOLTIP_PROPS, defaultShowBarValues, horizontalBarProps, horizontalBarValueLabelProps, reshapeLineChartData, toMantineSeries, useChartColorProps, useMeasuredWidth, VERTICAL_RIGHT_MARGIN, useSeriesColor, useToneHex, valueAxisChartProps, valueFormatter, verticalBarLabelProps, withPerCategoryBarColors } from './chart-shared'
 
 export function BarChart({
@@ -18,6 +19,7 @@ export function BarChart({
   yMax,
   referenceLines,
   style,
+  library,
   ...rest
 }: BarChartProps) {
   const seriesColor = useSeriesColor()
@@ -53,36 +55,38 @@ export function BarChart({
   return (
     <div {...rest} ref={ref} style={{ width: '100%' }}>
       <MantineBarChart
-        h={height}
-        data={data}
-        dataKey="category"
-        series={toMantineSeries(series, seriesColor)}
-        type={type}
-        orientation={horizontal ? 'vertical' : 'horizontal'}
-        withLegend={series.length > 1}
-        legendProps={CHART_LEGEND_PROPS}
-        tooltipProps={CHART_TOOLTIP_PROPS}
-        valueFormatter={valueFormatter(valueSuffix, valuePrefix)}
-        withBarValueLabel={withBarValueLabel}
-        {...(withBarValueLabel
-          ? {
-            valueLabelProps: horizontal
-              ? horizontalBarValueLabelProps(chartColors.barLabelColor)
-              : barValueLabelProps(chartColors.barLabelColor),
-          }
-          : {})}
-        {...(horizontal
-          ? chipRoom
-          : withBarValueLabel
-            ? verticalBarLabelProps()
-            : { barChartProps: { margin: { right: VERTICAL_RIGHT_MARGIN } } })}
-        styles={{
-          ...CHART_LEGEND_STYLES,
-          legendItemName: { color: chartColors.textColor },
-        }}
-        {...axis}
-        {...(!horizontal && categoryAxisProps(categories, width))}
-        style={style}
+        {...applyLibrary({
+          h: height,
+          data,
+          dataKey: 'category',
+          series: toMantineSeries(series, seriesColor),
+          type,
+          orientation: horizontal ? 'vertical' : 'horizontal',
+          withLegend: series.length > 1,
+          legendProps: CHART_LEGEND_PROPS,
+          tooltipProps: CHART_TOOLTIP_PROPS,
+          valueFormatter: valueFormatter(valueSuffix, valuePrefix),
+          withBarValueLabel,
+          ...(withBarValueLabel
+            ? {
+              valueLabelProps: horizontal
+                ? horizontalBarValueLabelProps(chartColors.barLabelColor)
+                : barValueLabelProps(chartColors.barLabelColor),
+            }
+            : {}),
+          ...(horizontal
+            ? chipRoom
+            : withBarValueLabel
+              ? verticalBarLabelProps()
+              : { barChartProps: { margin: { right: VERTICAL_RIGHT_MARGIN } } }),
+          styles: {
+            ...CHART_LEGEND_STYLES,
+            legendItemName: { color: chartColors.textColor },
+          },
+          ...axis,
+          ...(!horizontal && categoryAxisProps(categories, width)),
+          style,
+        }, library)}
       />
     </div>
   )

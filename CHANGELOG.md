@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+## [2.5.0]
+
+#### 2026-12-11
+
+##### Added
+- Web-only `library` on every `cursor/canvas` component via `WithLibrary<P, L>`: `P` is the SDK props, `L` is that component's underlying Mantine or host-element props. Shallow merge, or `(computed) => partial`, applied last. `applyLibrary` is on `/extend` so ejected wrappers keep compiling.
+
 ## [2.4.0]
 
 #### 2026-12-11

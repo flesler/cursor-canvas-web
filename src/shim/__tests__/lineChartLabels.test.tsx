@@ -65,6 +65,14 @@ describe('LineChart dots', () => {
     expect(dots(container)).toBe(3)
   })
 
+  it('honors library withDots over the shim default', () => {
+    const { container } = renderWithProvider(
+      <LineChart categories={categories} series={series} library={{ withDots: false }} />,
+    )
+    expect(container.querySelector('.recharts-curve')).not.toBeNull()
+    expect(dots(container)).toBe(0)
+  })
+
   it('are hidden past 20 categories', () => {
     const many = Array.from({ length: 21 }, (_, i) => `c${i}`)
     for (const fill of [false, true]) {

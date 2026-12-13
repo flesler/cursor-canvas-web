@@ -2,13 +2,14 @@ import { Alert, Badge, Text as MantineText } from '@mantine/core'
 import type { CalloutProps, PillProps, StatProps } from '../../superset/shim-props.js'
 import { toneColor } from '../theme'
 import { useHostTheme } from '../use-tokens'
+import { applyLibrary } from '../applyLibrary'
 import { useToneHex } from '../chart-shared'
 
-export function Stat({ value, label, tone, style, ...rest }: StatProps) {
+export function Stat({ value, label, tone, style, library, ...rest }: StatProps) {
   const host = useHostTheme()
   const tones = useToneHex()
   return (
-    <div style={style} {...rest}>
+    <div {...applyLibrary({ ...rest, style }, library)}>
       <MantineText
         fz={22}
         fw={700}
@@ -42,21 +43,24 @@ export function Pill({
   leadingContent,
   keyboardHint,
   style,
+  library,
   ...rest
 }: PillProps) {
   return (
     <Badge
-      {...rest}
-      color={toneColor[tone]}
-      variant={active ? 'filled' : 'light'}
-      size={size === 'sm' ? 'sm' : 'md'}
-      leftSection={leadingContent}
-      rightSection={keyboardHint}
-      style={{
-        cursor: rest.onClick ? 'pointer' : undefined,
-        textTransform: 'none',
-        ...style,
-      }}
+      {...applyLibrary({
+        ...rest,
+        color: toneColor[tone],
+        variant: active ? 'filled' : 'light',
+        size: size === 'sm' ? 'sm' : 'md',
+        leftSection: leadingContent,
+        rightSection: keyboardHint,
+        style: {
+          cursor: rest.onClick ? 'pointer' : undefined,
+          textTransform: 'none',
+          ...style,
+        },
+      }, library)}
     >
       {children}
     </Badge>
@@ -67,14 +71,17 @@ export function Callout({
   children,
   tone = 'neutral',
   style,
+  library,
   ...rest
 }: CalloutProps) {
   return (
     <Alert
-      {...rest}
-      color={toneColor[tone]}
-      variant="light"
-      style={style}
+      {...applyLibrary({
+        ...rest,
+        color: toneColor[tone],
+        variant: 'light',
+        style,
+      }, library)}
     >
       {children}
     </Alert>

@@ -1,7 +1,8 @@
-import type { LineChartCurveType } from '@mantine/charts'
+import type { AreaChartProps, LineChartCurveType } from '@mantine/charts'
 import { AreaChart, LineChart as MantineLineChart } from '@mantine/charts'
 import '@mantine/charts/styles.css'
 import type { LineChartProps } from '../superset/index'
+import { applyLibrary } from './applyLibrary'
 import { categoryAxisProps, CHART_LEGEND_PROPS, CHART_LEGEND_STYLES, CHART_TOOLTIP_PROPS, reshapeLineChartData, toMantineSeries, useChartColorProps, useMeasuredWidth, VERTICAL_RIGHT_MARGIN, useSeriesColor, useToneHex, valueAxisChartProps, valueFormatter } from './chart-shared'
 
 export function LineChart({
@@ -17,6 +18,7 @@ export function LineChart({
   yMin,
   yMax,
   referenceLines,
+  library,
   style,
   ...rest
 }: LineChartProps) {
@@ -73,9 +75,13 @@ export function LineChart({
   return (
     <div {...rest} ref={ref} style={{ width: '100%' }}>
       {fill ? (
-        <AreaChart {...common} areaProps={areaProps} areaChartProps={labelRoom} style={style} />
+        <AreaChart
+          {...(applyLibrary({ ...common, areaProps, areaChartProps: labelRoom, style }, library) as AreaChartProps)}
+        />
       ) : (
-        <MantineLineChart {...common} lineProps={pointProps} lineChartProps={labelRoom} style={style} />
+        <MantineLineChart
+          {...applyLibrary({ ...common, lineProps: pointProps, lineChartProps: labelRoom, style }, library)}
+        />
       )}
     </div>
   )

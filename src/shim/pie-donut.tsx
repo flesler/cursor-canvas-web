@@ -1,4 +1,6 @@
 import { DonutChart } from '@mantine/charts'
+import type { PieChartProps } from '../superset/shim-props.js'
+import { applyLibrary } from './applyLibrary'
 import { useHostTheme } from './use-tokens'
 
 const PIE_START_ANGLE = 180
@@ -43,10 +45,12 @@ export function PieDonutChart({
   data,
   size,
   highlighted,
+  library,
 }: {
   data: DonutSlice[];
   size: number;
-  highlighted: string | null
+  highlighted: string | null;
+  library?: PieChartProps['library']
 }) {
   const theme = useHostTheme()
   const total = data.reduce((sum, row) => sum + row.value, 0)
@@ -59,20 +63,23 @@ export function PieDonutChart({
   })
   return (
     <DonutChart
-      data={data}
-      size={size}
-      thickness={pieDonutThickness(size)}
-      withTooltip
-      cellProps={cell => pieCellProps(cell.name)}
-      {...pieAngles}
-    >
-      <DonutCenterLabel
-        total={total}
-        family={theme.typography.fontFamily}
-        primary={theme.text.primary}
-        subtitle={theme.text.secondary}
-      />
-    </DonutChart>
+      {...applyLibrary({
+        data,
+        size,
+        thickness: pieDonutThickness(size),
+        withTooltip: true,
+        cellProps: (cell: { name: string }) => pieCellProps(cell.name),
+        ...pieAngles,
+        children: (
+          <DonutCenterLabel
+            total={total}
+            family={theme.typography.fontFamily}
+            primary={theme.text.primary}
+            subtitle={theme.text.secondary}
+          />
+        ),
+      }, library)}
+    />
   )
 }
 

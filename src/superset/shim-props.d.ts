@@ -1,4 +1,6 @@
 import type { ComponentPropsWithoutRef, JSX } from 'react'
+import type { ActionIconProps as MantineActionIconProps, AlertProps as MantineAlertProps, BadgeProps as MantineBadgeProps, ButtonProps as MantineButtonProps, CardProps as MantineCardProps, CheckboxProps as MantineCheckboxProps, DividerProps as MantineDividerProps, GroupProps, SelectProps as MantineSelectProps, StackProps as MantineStackProps, SwitchProps, TableProps as MantineTableProps, TextareaProps, TextInputProps as MantineTextInputProps, TextProps as MantineTextProps, TitleProps } from '@mantine/core'
+import type { AreaChartProps, BarChartProps as MantineBarChartProps, DonutChartProps, LineChartProps as MantineLineChartProps, PieChartProps as MantinePieChartProps } from '@mantine/charts'
 import type { CollapsibleSectionProps as SdkCollapsibleSectionProps } from '../vendor/canvas-sdk/collapsible-section.js'
 import type { BarChartProps as SdkBarChartProps, LineChartProps as SdkLineChartProps, PieChartProps as SdkPieChartProps } from '../vendor/canvas-sdk/chart-primitives.js'
 import type { DiffStatsProps as SdkDiffStatsProps, DiffViewProps as SdkDiffViewProps } from '../vendor/canvas-sdk/diff-view.js'
@@ -24,37 +26,53 @@ export type DomForwardProps<
 
 type FieldHostConflict = 'size' | 'color' | 'defaultValue' | 'defaultChecked'
 
-export type StackProps = DomForwardProps<SdkStackProps, 'div'>
-export type RowProps = DomForwardProps<SdkRowProps, 'div'>
-export type GridProps = DomForwardProps<SdkGridProps, 'div'>
-export type DividerProps = DomForwardProps<SdkDividerProps, 'div'>
-export type H1Props = DomForwardProps<SdkH1Props, 'h1'>
-export type H2Props = DomForwardProps<SdkH2Props, 'h2'>
-export type H3Props = DomForwardProps<SdkH3Props, 'h3'>
-export type TextProps = DomForwardProps<SdkTextProps, 'p'>
-export type CodeProps = DomForwardProps<SdkCodeProps, 'code'>
-export type LinkProps = DomForwardProps<SdkLinkProps, 'a'>
-export type CardProps = DomForwardProps<SdkCardProps, 'div'>
-export type CardHeaderProps = DomForwardProps<SdkCardHeaderProps, 'div'>
-export type CardBodyProps = DomForwardProps<SdkCardBodyProps, 'div'>
-export type ButtonProps = DomForwardProps<SdkButtonProps, 'button'>
-export type PillProps = DomForwardProps<SdkPillProps, 'div'>
-export type StatProps = DomForwardProps<SdkStatProps, 'div'>
-export type CalloutProps = DomForwardProps<SdkCalloutProps, 'div'>
-export type TableProps = DomForwardProps<SdkTableProps, 'table'>
-export type TextInputProps = DomForwardProps<SdkTextInputProps, 'input', FieldHostConflict>
-export type TextAreaProps = DomForwardProps<SdkTextAreaProps, 'textarea', FieldHostConflict>
-export type CheckboxProps = DomForwardProps<SdkCheckboxProps, 'input', FieldHostConflict>
-export type ToggleProps = DomForwardProps<SdkToggleProps, 'input', FieldHostConflict>
-export type SelectProps = DomForwardProps<SdkSelectProps, 'input', FieldHostConflict>
-export type IconButtonProps = DomForwardProps<SdkIconButtonProps, 'button', 'color'>
-export type BarChartProps = DomForwardProps<SdkBarChartProps, 'div'>
-export type LineChartProps = DomForwardProps<SdkLineChartProps, 'div'>
-export type PieChartProps = DomForwardProps<SdkPieChartProps, 'div'>
-export type CollapsibleSectionProps = DomForwardProps<SdkCollapsibleSectionProps, 'div'>
-export type SwatchProps = DomForwardProps<SdkSwatchProps, 'span'>
-export type UsageBarProps = DomForwardProps<SdkUsageBarProps, 'div'>
-export type TodoListProps = DomForwardProps<SdkTodoListProps, 'div'>
-export type TodoListCardProps = DomForwardProps<SdkTodoListCardProps, 'div'>
-export type DiffStatsProps = DomForwardProps<SdkDiffStatsProps, 'span'>
-export type DiffViewProps = DomForwardProps<SdkDiffViewProps, 'div'>
+type Div = ComponentPropsWithoutRef<'div'>
+type Span = ComponentPropsWithoutRef<'span'>
+
+/** Patch merged last onto the props passed to the underlying component. */
+export type LibraryProp<L> = Partial<L> | ((computed: L) => Partial<L>)
+
+/** SDK (and host-attr) props `P`, plus web-only `library` for the underlying component's props `L`. */
+export type WithLibrary<P, L> = P & {
+  library?: LibraryProp<L>
+}
+
+type LineUnderlying = MantineLineChartProps & {
+  areaProps?: AreaChartProps['areaProps'];
+  areaChartProps?: AreaChartProps['areaChartProps']
+}
+
+export type StackProps = WithLibrary<DomForwardProps<SdkStackProps, 'div'>, MantineStackProps>
+export type RowProps = WithLibrary<DomForwardProps<SdkRowProps, 'div'>, GroupProps>
+export type GridProps = WithLibrary<DomForwardProps<SdkGridProps, 'div'>, Div>
+export type DividerProps = WithLibrary<DomForwardProps<SdkDividerProps, 'div'>, MantineDividerProps>
+export type H1Props = WithLibrary<DomForwardProps<SdkH1Props, 'h1'>, TitleProps>
+export type H2Props = WithLibrary<DomForwardProps<SdkH2Props, 'h2'>, TitleProps>
+export type H3Props = WithLibrary<DomForwardProps<SdkH3Props, 'h3'>, TitleProps>
+export type TextProps = WithLibrary<DomForwardProps<SdkTextProps, 'p'>, MantineTextProps>
+export type CodeProps = WithLibrary<DomForwardProps<SdkCodeProps, 'code'>, ComponentPropsWithoutRef<'code'>>
+export type LinkProps = WithLibrary<DomForwardProps<SdkLinkProps, 'a'>, ComponentPropsWithoutRef<'a'>>
+export type CardProps = WithLibrary<DomForwardProps<SdkCardProps, 'div'>, MantineCardProps>
+export type CardHeaderProps = WithLibrary<DomForwardProps<SdkCardHeaderProps, 'div'>, Div>
+export type CardBodyProps = WithLibrary<DomForwardProps<SdkCardBodyProps, 'div'>, Div>
+export type ButtonProps = WithLibrary<DomForwardProps<SdkButtonProps, 'button'>, MantineButtonProps>
+export type PillProps = WithLibrary<DomForwardProps<SdkPillProps, 'div'>, MantineBadgeProps>
+export type StatProps = WithLibrary<DomForwardProps<SdkStatProps, 'div'>, Div>
+export type CalloutProps = WithLibrary<DomForwardProps<SdkCalloutProps, 'div'>, MantineAlertProps>
+export type TableProps = WithLibrary<DomForwardProps<SdkTableProps, 'table'>, MantineTableProps>
+export type TextInputProps = WithLibrary<DomForwardProps<SdkTextInputProps, 'input', FieldHostConflict>, MantineTextInputProps>
+export type TextAreaProps = WithLibrary<DomForwardProps<SdkTextAreaProps, 'textarea', FieldHostConflict>, TextareaProps>
+export type CheckboxProps = WithLibrary<DomForwardProps<SdkCheckboxProps, 'input', FieldHostConflict>, MantineCheckboxProps>
+export type ToggleProps = WithLibrary<DomForwardProps<SdkToggleProps, 'input', FieldHostConflict>, SwitchProps>
+export type SelectProps = WithLibrary<DomForwardProps<SdkSelectProps, 'input', FieldHostConflict>, MantineSelectProps>
+export type IconButtonProps = WithLibrary<DomForwardProps<SdkIconButtonProps, 'button', 'color'>, MantineActionIconProps>
+export type BarChartProps = WithLibrary<DomForwardProps<SdkBarChartProps, 'div'>, MantineBarChartProps>
+export type LineChartProps = WithLibrary<DomForwardProps<SdkLineChartProps, 'div'>, LineUnderlying>
+export type PieChartProps = WithLibrary<DomForwardProps<SdkPieChartProps, 'div'>, MantinePieChartProps | DonutChartProps>
+export type CollapsibleSectionProps = WithLibrary<DomForwardProps<SdkCollapsibleSectionProps, 'div'>, Div>
+export type SwatchProps = WithLibrary<DomForwardProps<SdkSwatchProps, 'span'>, Span>
+export type UsageBarProps = WithLibrary<DomForwardProps<SdkUsageBarProps, 'div'>, Div>
+export type TodoListProps = WithLibrary<DomForwardProps<SdkTodoListProps, 'div'>, Div>
+export type TodoListCardProps = WithLibrary<DomForwardProps<SdkTodoListCardProps, 'div'>, Div>
+export type DiffStatsProps = WithLibrary<DomForwardProps<SdkDiffStatsProps, 'span'>, Span>
+export type DiffViewProps = WithLibrary<DomForwardProps<SdkDiffViewProps, 'div'>, Div>

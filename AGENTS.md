@@ -30,8 +30,10 @@ into the IDE-managed canvases folder so it renders in Cursor too.
   invent exports (e.g. a generic `Tone`) that the real SDK lacks.
 - **Superset** (web shim only): native host attrs via `DomForwardProps` in
   `src/superset/shim-props.d.ts` (`className`, `title`, `aria-*`, `data-*`, …).
-  The IDE typechecks the SDK and does not apply those attrs. Chart knobs the
-  SDK lacks are a direct `@mantine/charts` / `recharts` import, not a shim prop.
+  The IDE typechecks the SDK and does not apply those attrs. **`library`** on
+  Mantine-backed components is the other web-only escape hatch (merge onto the
+  library root after the shim builds props). Beyond that: direct `@mantine/charts`
+  / `recharts` or a copied wrapper.
   See [`COMPAT.md`](./COMPAT.md#superset). **open-canvas verify / export:** use the
   [**open-canvas** skill](~/.claude/skills/open-canvas/SKILL.md) and
   `open-canvas vendor-path` — not this file.

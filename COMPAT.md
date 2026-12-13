@@ -52,11 +52,15 @@ Published npm **types** resolve to `src/superset/index.d.ts`: the vendored SDK p
 
 ## Superset
 
-The only web-only props on `cursor/canvas` components are native host attributes. A canvas that uses them still opens in Cursor; the IDE typechecks the SDK and does not apply the attributes. For a file that must style the same in both places, put `className` on a real element (`<div className="…">`).
+Web-only props on `cursor/canvas` components are native host attributes (`DomForwardProps`) and, on Mantine-backed components, `library`. A canvas that uses host attrs still opens in Cursor; the IDE typechecks the SDK and does not apply them. A canvas that depends on `library` is web-first (like `/extend`). For styling that must match in both places, put `className` on a real element (`<div className="…">`).
 
 - **Typings:** `src/superset/index.d.ts` re-exports the vendored SDK (`export *`) and overrides component props with `DomForwardProps` in `shim-props.d.ts`. npm `types` points here. In this repo, `tsconfig` paths map `cursor/canvas` to `src/shim/cursor-canvas.tsx`, which re-exports the same props.
 - **Host attrs:** `className`, `id`, `title`, `role`, `hidden`, `tabIndex`, `lang`, `dir`, `aria-*`, `data-*`, and other non-conflicting attrs from `ComponentPropsWithoutRef` on the host tag. The shim forwards them to the Mantine root, or to a wrapper `div`/`span` for charts. Conflicting host keys (`Toggle` `size`, `IconButton` `color`, form `defaultValue`/`defaultChecked`, and any key the SDK already owns such as `style`) stay SDK-owned.
-- Chart knobs the SDK does not declare are a direct `@mantine/charts` or `recharts` import.
+- Chart knobs the SDK does not declare: pass them through the web-only `library` prop (shallow merge onto `@mantine/charts` after the shim builds props), or use a copied wrapper (open-canvas `source --eject`) or a direct `@mantine/charts` / `recharts` import.
+
+## Library (web-only)
+
+Every `cursor/canvas` component takes `library?: LibraryProp<L>` via `WithLibrary<P, L>`: `P` is the SDK props (plus host attrs), `L` is that component's underlying props (Mantine, or the host element when the shim renders DOM directly). It is a partial or `(computed) => partial`, merged last onto the props about to be rendered. `library` is stripped before `...rest`. The IDE SDK does not declare it; canvases that depend on it are web-first.
 
 ## Extend
 

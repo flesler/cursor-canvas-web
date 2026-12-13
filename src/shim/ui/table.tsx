@@ -2,6 +2,7 @@ import { Table as MantineTable } from '@mantine/core'
 import type { TableProps } from '../../superset/shim-props.js'
 import type { TableRowTone } from '../../vendor/canvas-sdk/ui-primitives.js'
 import { useToneHex } from '../chart-shared'
+import { applyLibrary } from '../applyLibrary'
 import { parseHexColor } from '../host-tokens'
 
 const ROW_TONE_ALPHA: Record<TableRowTone, number> = {
@@ -30,18 +31,21 @@ export function Table({
   stickyHeader,
   style,
   emptyMessage,
+  library,
   ...rest
 }: TableProps) {
   const tones = useToneHex()
   return (
     <MantineTable
-      {...rest}
-      withTableBorder={framed}
-      withColumnBorders={false}
-      striped={striped}
-      stickyHeader={stickyHeader}
-      highlightOnHover
-      style={style}
+      {...applyLibrary({
+        ...rest,
+        withTableBorder: framed,
+        withColumnBorders: false,
+        striped,
+        stickyHeader,
+        highlightOnHover: true,
+        style,
+      }, library)}
     >
       <MantineTable.Thead>
         <MantineTable.Tr>

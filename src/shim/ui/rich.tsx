@@ -2,22 +2,25 @@ import { useState } from 'react'
 import type { CollapsibleSectionProps, SwatchProps, UsageBarProps } from '../../superset/shim-props.js'
 import { usageColorSequence } from '../theme'
 import { useHostTheme } from '../use-tokens'
+import { applyLibrary } from '../applyLibrary'
 import { Chevron } from './chevron'
 
-export function Swatch({ color, style, ...rest }: SwatchProps) {
+export function Swatch({ color, style, library, ...rest }: SwatchProps) {
   const theme = useHostTheme()
   return (
     <span
-      {...rest}
-      style={{
-        display: 'inline-block',
-        width: 14,
-        height: 14,
-        borderRadius: 4,
-        background: theme.category[color],
-        flex: '0 0 auto',
-        ...style,
-      }}
+      {...applyLibrary({
+        ...rest,
+        style: {
+          display: 'inline-block',
+          width: 14,
+          height: 14,
+          borderRadius: 4,
+          background: theme.category[color],
+          flex: '0 0 auto',
+          ...style,
+        },
+      }, library)}
     />
   )
 }
@@ -28,6 +31,7 @@ export function UsageBar({
   topLeftLabel,
   topRightLabel,
   style,
+  library,
   ...rest
 }: UsageBarProps) {
   const theme = useHostTheme()
@@ -38,7 +42,7 @@ export function UsageBar({
   )
   const remainder = Math.max(0, safeTotal - used)
   return (
-    <div {...rest} style={style}>
+    <div {...applyLibrary({ ...rest, style }, library)}>
       {(topLeftLabel != null || topRightLabel != null) && (
         <div
           style={{
@@ -97,12 +101,13 @@ export function CollapsibleSection({
   children,
   defaultOpen = false,
   style,
+  library,
   ...rest
 }: CollapsibleSectionProps) {
   const theme = useHostTheme()
   const [open, setOpen] = useState(defaultOpen)
   return (
-    <div {...rest} style={style}>
+    <div {...applyLibrary({ ...rest, style }, library)}>
       <div
         onClick={() => setOpen(o => !o)}
         style={{

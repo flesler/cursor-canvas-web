@@ -1,5 +1,6 @@
 import { Checkbox as MantineCheckbox, Select as MantineSelect, Textarea as MantineTextarea, TextInput as MantineTextInput, Switch } from '@mantine/core'
 import type { CheckboxProps, SelectProps, TextAreaProps, TextInputProps, ToggleProps } from '../../superset/shim-props.js'
+import { applyLibrary } from '../applyLibrary'
 
 const CONTROL_ATTRS = new Set([
   'id',
@@ -53,23 +54,26 @@ export function Select({
   disabled,
   style,
   className,
+  library,
   ...rest
 }: SelectProps) {
   const { root, control } = splitHostAttrs(rest)
   return (
     <MantineSelect
-      {...control}
-      className={className}
-      wrapperProps={root}
-      value={value}
-      data={options}
-      placeholder={placeholder}
-      disabled={disabled}
-      allowDeselect={false}
-      onChange={(next) => {
-        if (next !== null) onChange?.(next)
-      }}
-      style={style}
+      {...applyLibrary({
+        ...control,
+        className,
+        wrapperProps: root,
+        value,
+        data: options,
+        placeholder,
+        disabled,
+        allowDeselect: false,
+        onChange: (next: string | null) => {
+          if (next !== null) onChange?.(next)
+        },
+        style,
+      }, library)}
     />
   )
 }
@@ -81,19 +85,22 @@ export function Checkbox({
   label,
   style,
   className,
+  library,
   ...rest
 }: CheckboxProps) {
   const { root, control } = splitHostAttrs(rest)
   return (
     <MantineCheckbox
-      {...control}
-      className={className}
-      wrapperProps={root}
-      checked={checked}
-      disabled={disabled}
-      label={label}
-      onChange={event => onChange?.(event.currentTarget.checked)}
-      style={style}
+      {...applyLibrary({
+        ...control,
+        className,
+        wrapperProps: root,
+        checked,
+        disabled,
+        label,
+        onChange: (event: { currentTarget: { checked: boolean } }) => onChange?.(event.currentTarget.checked),
+        style,
+      }, library)}
     />
   )
 }
@@ -105,19 +112,22 @@ export function Toggle({
   size = 'sm',
   style,
   className,
+  library,
   ...rest
 }: ToggleProps) {
   const { root, control } = splitHostAttrs(rest)
   return (
     <Switch
-      {...control}
-      className={className}
-      wrapperProps={root}
-      checked={checked}
-      disabled={disabled}
-      size={size === 'sm' ? 'sm' : 'md'}
-      onChange={event => onChange?.(event.currentTarget.checked)}
-      style={style}
+      {...applyLibrary({
+        ...control,
+        className,
+        wrapperProps: root,
+        checked,
+        disabled,
+        size: size === 'sm' ? 'sm' : 'md',
+        onChange: (event: { currentTarget: { checked: boolean } }) => onChange?.(event.currentTarget.checked),
+        style,
+      }, library)}
     />
   )
 }
@@ -130,20 +140,23 @@ export function TextInput({
   type,
   style,
   className,
+  library,
   ...rest
 }: TextInputProps) {
   const { root, control } = splitHostAttrs(rest)
   return (
     <MantineTextInput
-      {...control}
-      className={className}
-      wrapperProps={root}
-      value={value}
-      placeholder={placeholder}
-      disabled={disabled}
-      type={type}
-      onChange={event => onChange?.(event.currentTarget.value)}
-      style={style}
+      {...applyLibrary({
+        ...control,
+        className,
+        wrapperProps: root,
+        value,
+        placeholder,
+        disabled,
+        type,
+        onChange: (event: { currentTarget: { value: string } }) => onChange?.(event.currentTarget.value),
+        style,
+      }, library)}
     />
   )
 }
@@ -156,21 +169,24 @@ export function TextArea({
   rows = 3,
   style,
   className,
+  library,
   ...rest
 }: TextAreaProps) {
   const { root, control } = splitHostAttrs(rest)
   return (
     <MantineTextarea
-      {...control}
-      className={className}
-      wrapperProps={root}
-      value={value}
-      placeholder={placeholder}
-      disabled={disabled}
-      autosize
-      minRows={rows}
-      onChange={event => onChange?.(event.currentTarget.value)}
-      style={style}
+      {...applyLibrary({
+        ...control,
+        className,
+        wrapperProps: root,
+        value,
+        placeholder,
+        disabled,
+        autosize: true,
+        minRows: rows,
+        onChange: (event: { currentTarget: { value: string } }) => onChange?.(event.currentTarget.value),
+        style,
+      }, library)}
     />
   )
 }

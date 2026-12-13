@@ -8,6 +8,7 @@
  */
 import type { DiffStatsProps, DiffViewProps } from '../superset/shim-props.js'
 import { toneHex } from './theme'
+import { applyLibrary } from './applyLibrary'
 import { useHostTheme } from './use-tokens'
 
 export type { DiffLineData, DiffLineType } from '../vendor/canvas-sdk/diff-view.js'
@@ -23,20 +24,23 @@ export function DiffStats({
   additions = 0,
   deletions = 0,
   style,
+  library,
   ...rest
 }: DiffStatsProps) {
   if (additions === 0 && deletions === 0) return null
   return (
     <span
-      {...rest}
-      style={{
-        display: 'inline-flex',
-        gap: 8,
-        fontVariantNumeric: 'tabular-nums',
-        fontSize: 12,
-        fontWeight: 600,
-        ...style,
-      }}
+      {...applyLibrary({
+        ...rest,
+        style: {
+          display: 'inline-flex',
+          gap: 8,
+          fontVariantNumeric: 'tabular-nums',
+          fontSize: 12,
+          fontWeight: 600,
+          ...style,
+        },
+      }, library)}
     >
       {additions > 0 && (
         <span style={{ color: toneHex.added }}>+{additions}</span>
@@ -54,6 +58,7 @@ export function DiffView({
   coloredLineNumbers = true,
   showAccentStrip = true,
   style,
+  library,
   ...rest
 }: DiffViewProps) {
   const theme = useHostTheme()
@@ -80,16 +85,18 @@ export function DiffView({
 
   return (
     <div
-      {...rest}
-      style={{
-        fontFamily:
-          'ui-monospace, SFMono-Regular, Menlo, Monaco, "Cascadia Code", monospace',
-        fontSize: 12.5,
-        lineHeight: '18px',
-        color: theme.text.primary,
-        overflowX: 'auto',
-        ...style,
-      }}
+      {...applyLibrary({
+        ...rest,
+        style: {
+          fontFamily:
+            'ui-monospace, SFMono-Regular, Menlo, Monaco, "Cascadia Code", monospace',
+          fontSize: 12.5,
+          lineHeight: '18px',
+          color: theme.text.primary,
+          overflowX: 'auto',
+          ...style,
+        },
+      }, library)}
     >
       {lines.map((line, index) => (
         <div

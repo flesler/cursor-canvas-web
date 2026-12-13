@@ -6,6 +6,7 @@ import { useState } from 'react'
 import type { TodoListCardProps, TodoListProps } from '../superset/shim-props.js'
 import type { TodoStatus } from '../vendor/canvas-sdk/todo-list.js'
 import { toneHex } from './theme'
+import { applyLibrary } from './applyLibrary'
 import { useHostTheme } from './use-tokens'
 
 export type { TodoItem, TodoStatus } from '../vendor/canvas-sdk/todo-list.js'
@@ -58,12 +59,13 @@ export function TodoList({
   dimmedTodoIds,
   onTodoClick,
   style,
+  library,
   ...rest
 }: TodoListProps) {
   const theme = useHostTheme()
   if (todos.length === 0) return null
   return (
-    <div {...rest} style={{ display: 'flex', flexDirection: 'column', ...style }}>
+    <div {...applyLibrary({ ...rest, style: { display: 'flex', flexDirection: 'column', ...style } }, library)}>
       {todos.map((todo) => {
         const dimmed = dimmedTodoIds?.has(todo.id)
         return (
@@ -109,6 +111,7 @@ export function TodoListCard({
   defaultExpanded = false,
   onTodoClick,
   style,
+  library,
   ...rest
 }: TodoListCardProps) {
   const theme = useHostTheme()
@@ -117,13 +120,15 @@ export function TodoListCard({
   const done = todos.filter(t => t.status === 'completed').length
   return (
     <div
-      {...rest}
-      style={{
-        border: `1px solid ${theme.stroke.primary}`,
-        borderRadius: 6,
-        overflow: 'hidden',
-        ...style,
-      }}
+      {...applyLibrary({
+        ...rest,
+        style: {
+          border: `1px solid ${theme.stroke.primary}`,
+          borderRadius: 6,
+          overflow: 'hidden',
+          ...style,
+        },
+      }, library)}
     >
       <button
         type="button"

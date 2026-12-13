@@ -2,6 +2,7 @@ import { Card as MantineCard } from '@mantine/core'
 import { useCallback, useContext, useState } from 'react'
 import type { CardBodyProps, CardHeaderProps, CardProps } from '../../superset/shim-props.js'
 import { useHostTheme } from '../use-tokens'
+import { applyLibrary } from '../applyLibrary'
 import { CardContext } from './card-context'
 import { Chevron } from './chevron'
 
@@ -13,6 +14,7 @@ export function Card({
   open: openProp,
   onOpenChange,
   style,
+  library,
   ...rest
 }: CardProps) {
   const host = useHostTheme()
@@ -26,15 +28,17 @@ export function Card({
 
   return (
     <MantineCard
-      {...rest}
-      withBorder={variant !== 'borderless'}
-      radius={host.radius.md}
-      padding={0}
-      style={{
-        background: host.bg.elevated,
-        borderColor: host.stroke.secondary,
-        ...style,
-      }}
+      {...applyLibrary({
+        ...rest,
+        withBorder: variant !== 'borderless',
+        radius: host.radius.md,
+        padding: 0,
+        style: {
+          background: host.bg.elevated,
+          borderColor: host.stroke.secondary,
+          ...style,
+        },
+      }, library)}
     >
       <CardContext.Provider value={{ collapsible, open, toggle }}>
         {children}
@@ -43,28 +47,30 @@ export function Card({
   )
 }
 
-export function CardHeader({ children, trailing, style, ...rest }: CardHeaderProps) {
+export function CardHeader({ children, trailing, style, library, ...rest }: CardHeaderProps) {
   const host = useHostTheme()
   const { collapsible, open, toggle } = useContext(CardContext)
   return (
     <div
-      {...rest}
-      onClick={collapsible ? toggle : rest.onClick}
-      style={{
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        gap: 8,
-        padding: '8px 14px',
-        borderBottom: `1px solid ${host.stroke.secondary}`,
-        fontSize: host.typography.small.fontSize,
-        fontWeight: host.typography.h3.fontWeight,
-        color: host.text.primary,
-        fontFamily: host.typography.fontFamily,
-        cursor: collapsible ? 'pointer' : undefined,
-        userSelect: collapsible ? 'none' : undefined,
-        ...style,
-      }}
+      {...applyLibrary({
+        ...rest,
+        onClick: collapsible ? toggle : rest.onClick,
+        style: {
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: 8,
+          padding: '8px 14px',
+          borderBottom: `1px solid ${host.stroke.secondary}`,
+          fontSize: host.typography.small.fontSize,
+          fontWeight: host.typography.h3.fontWeight,
+          color: host.text.primary,
+          fontFamily: host.typography.fontFamily,
+          cursor: collapsible ? 'pointer' : undefined,
+          userSelect: collapsible ? 'none' : undefined,
+          ...style,
+        },
+      }, library)}
     >
       <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
         {collapsible && <Chevron expanded={open} />}
@@ -75,11 +81,11 @@ export function CardHeader({ children, trailing, style, ...rest }: CardHeaderPro
   )
 }
 
-export function CardBody({ children, style, ...rest }: CardBodyProps) {
+export function CardBody({ children, style, library, ...rest }: CardBodyProps) {
   const { collapsible, open } = useContext(CardContext)
   if (collapsible && !open) return null
   return (
-    <div style={{ padding: 14, ...style }} {...rest}>
+    <div {...applyLibrary({ ...rest, style: { padding: 14, ...style } }, library)}>
       {children}
     </div>
   )

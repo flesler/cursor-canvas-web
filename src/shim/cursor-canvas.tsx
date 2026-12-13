@@ -42,4 +42,4 @@ export { CollapsibleSection, Swatch, UsageBar } from './ui/rich'
 export { Table } from './ui/table'
 export { Code, H1, H2, H3, Link, Text } from './ui/typography'
 
-export type { BarChartProps, ButtonProps, CalloutProps, CardBodyProps, CardHeaderProps, CardProps, CheckboxProps, CodeProps, CollapsibleSectionProps, DividerProps, DomForwardProps, GridProps, H1Props, H2Props, H3Props, IconButtonProps, LineChartProps, LinkProps, PieChartProps, PillProps, RowProps, SelectProps, StackProps, StatProps, SwatchProps, TableProps, TextAreaProps, TextInputProps, TextProps, ToggleProps, UsageBarProps } from '../superset/shim-props.js'
+export type { BarChartProps, ButtonProps, CalloutProps, CardBodyProps, CardHeaderProps, CardProps, CheckboxProps, CodeProps, CollapsibleSectionProps, DividerProps, DomForwardProps, GridProps, H1Props, H2Props, H3Props, IconButtonProps, LibraryProp, LineChartProps, LinkProps, PieChartProps, PillProps, RowProps, SelectProps, StackProps, StatProps, SwatchProps, TableProps, TextAreaProps, TextInputProps, TextProps, ToggleProps, UsageBarProps, WithLibrary } from '../superset/shim-props.js'

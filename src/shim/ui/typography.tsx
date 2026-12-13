@@ -2,6 +2,7 @@ import { Text as MantineText, Title } from '@mantine/core'
 import { createContext, useContext, type CSSProperties } from 'react'
 import type { CodeProps, H1Props, H2Props, H3Props, LinkProps, TextProps } from '../../superset/shim-props.js'
 import type { TextWeight } from '../../vendor/canvas-sdk/ui-primitives.js'
+import { applyLibrary } from '../applyLibrary'
 import { useHostTheme } from '../use-tokens'
 
 function headingStyle(
@@ -21,28 +22,28 @@ function headingStyle(
   }
 }
 
-export function H1({ children, style, ...rest }: H1Props) {
+export function H1({ children, style, library, ...rest }: H1Props) {
   const host = useHostTheme()
   return (
-    <Title {...rest} order={1} style={headingStyle(host, 'h1', style)}>
+    <Title {...applyLibrary({ ...rest, order: 1, style: headingStyle(host, 'h1', style) }, library)}>
       {children}
     </Title>
   )
 }
 
-export function H2({ children, style, ...rest }: H2Props) {
+export function H2({ children, style, library, ...rest }: H2Props) {
   const host = useHostTheme()
   return (
-    <Title {...rest} order={2} style={headingStyle(host, 'h2', style)}>
+    <Title {...applyLibrary({ ...rest, order: 2, style: headingStyle(host, 'h2', style) }, library)}>
       {children}
     </Title>
   )
 }
 
-export function H3({ children, style, ...rest }: H3Props) {
+export function H3({ children, style, library, ...rest }: H3Props) {
   const host = useHostTheme()
   return (
-    <Title {...rest} order={3} style={headingStyle(host, 'h3', style)}>
+    <Title {...applyLibrary({ ...rest, order: 3, style: headingStyle(host, 'h3', style) }, library)}>
       {children}
     </Title>
   )
@@ -66,6 +67,7 @@ export function Text({
   italic,
   truncate,
   style,
+  library,
   ...rest
 }: TextProps) {
   const theme = useHostTheme()
@@ -75,21 +77,23 @@ export function Text({
   return (
     <TextParentContext.Provider value={true}>
       <MantineText
-        {...rest}
-        component={component}
-        size={size === 'small' ? 'xs' : 'sm'}
-        fw={TEXT_WEIGHT[weight]}
-        c={tone === 'primary' ? undefined : theme.text[tone]}
-        truncate={truncate}
-        style={{
-          fontStyle: italic ? 'italic' : undefined,
-          ...(tone === 'primary' ? { color: theme.text.primary } : undefined),
-          ...(blockParagraph && component === 'span'
-            ? { display: 'block' }
-            : undefined),
-          fontFamily: theme.typography.fontFamily,
-          ...style,
-        }}
+        {...applyLibrary({
+          ...rest,
+          component,
+          size: size === 'small' ? 'xs' : 'sm',
+          fw: TEXT_WEIGHT[weight],
+          c: tone === 'primary' ? undefined : theme.text[tone],
+          truncate,
+          style: {
+            fontStyle: italic ? 'italic' : undefined,
+            ...(tone === 'primary' ? { color: theme.text.primary } : undefined),
+            ...(blockParagraph && component === 'span'
+              ? { display: 'block' }
+              : undefined),
+            fontFamily: theme.typography.fontFamily,
+            ...style,
+          },
+        }, library)}
       >
         {children}
       </MantineText>
@@ -97,35 +101,39 @@ export function Text({
   )
 }
 
-export function Code({ children, style, ...rest }: CodeProps) {
+export function Code({ children, style, library, ...rest }: CodeProps) {
   const host = useHostTheme()
   return (
     <code
-      {...rest}
-      style={{
-        fontFamily:
-          'ui-monospace, SFMono-Regular, Menlo, Monaco, "Cascadia Code", monospace',
-        fontSize: '0.92em',
-        color: host.text.primary,
-        background: host.fill.secondary,
-        borderRadius: host.radius.sm,
-        padding: '1px 4px',
-        ...style,
-      }}
+      {...applyLibrary({
+        ...rest,
+        style: {
+          fontFamily:
+            'ui-monospace, SFMono-Regular, Menlo, Monaco, "Cascadia Code", monospace',
+          fontSize: '0.92em',
+          color: host.text.primary,
+          background: host.fill.secondary,
+          borderRadius: host.radius.sm,
+          padding: '1px 4px',
+          ...style,
+        },
+      }, library)}
     >
       {children}
     </code>
   )
 }
 
-export function Link({ children, style, ...rest }: LinkProps) {
+export function Link({ children, style, library, ...rest }: LinkProps) {
   const host = useHostTheme()
   return (
     <a
-      {...rest}
-      target="_blank"
-      rel="noreferrer"
-      style={{ color: host.text.link, ...style }}
+      {...applyLibrary({
+        ...rest,
+        target: '_blank',
+        rel: 'noreferrer',
+        style: { color: host.text.link, ...style },
+      }, library)}
     >
       {children}
     </a>
