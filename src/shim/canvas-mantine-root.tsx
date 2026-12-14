@@ -1,6 +1,7 @@
 import { MantineProvider, createTheme, type MantineColorScheme, type MantineColorsTuple, type MantineThemeOverride } from '@mantine/core'
 import { useMemo, useSyncExternalStore, type ReactNode } from 'react'
 import { resolveThemeForColorScheme, type ShimHostTheme } from './host-tokens'
+import { resolveToneHex } from './theme'
 
 export interface CanvasMantineRootProps {
   children: ReactNode;
@@ -18,6 +19,7 @@ export function createMantineThemeFromHost(host: ShimHostTheme): MantineThemeOve
     primaryColor: 'accent',
     colors: {
       accent: solidScale(host.palette.accent),
+      ...Object.fromEntries(Object.entries(resolveToneHex(host.brand, host.chart.palette)).map(([tone, hex]) => [tone, solidScale(hex)])),
     },
     fontFamily: type.fontFamily,
     defaultRadius: `${radius.md}`,
