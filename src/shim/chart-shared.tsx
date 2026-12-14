@@ -164,7 +164,6 @@ function ReferenceLabelChip({ viewBox, text, color, surface, vertical, position 
   if (box?.x === undefined || box.y === undefined) {
     return null
   }
-  const width = 6.5 * text.length + 8
   let x: number
   let y: number
   let anchor: 'start' | 'middle' | 'end'
@@ -179,11 +178,23 @@ function ReferenceLabelChip({ viewBox, text, color, surface, vertical, position 
     // A line near the top of the plot has no room for the chip above it; draw it below instead.
     y = !position.startsWith('insideTop') && box.y >= 14 ? box.y - 3 : box.y + 13
   }
-  const rectX = anchor === 'start' ? x : anchor === 'end' ? x - width : x - width / 2
+  // IDE labels read via a halo on the editor surface, not a filled box over the plot (opaque chips broke lines at the right edge).
   return (
     <g>
-      <rect x={rectX} y={y - 11} width={width} height={14} rx={2} fill={surface} />
-      <text x={x} y={y} textAnchor={anchor} fill={color} fontSize={12} fontWeight={500}>{text}</text>
+      <text
+        x={x}
+        y={y}
+        textAnchor={anchor}
+        fill={color}
+        fontSize={12}
+        fontWeight={500}
+        stroke={surface}
+        strokeWidth={4}
+        paintOrder="stroke"
+        strokeLinejoin="round"
+      >
+        {text}
+      </text>
     </g>
   )
 }

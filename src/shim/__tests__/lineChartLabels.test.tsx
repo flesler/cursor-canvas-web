@@ -46,14 +46,35 @@ describe('LineChart point labels', () => {
 })
 
 describe('reference labels', () => {
-  it('draw as a chip on the editor background at the line end, like the IDE', () => {
+  it('does not paint opaque rects over the plot on multi-series charts', () => {
+    const weeks = Array.from({ length: 12 }, (_, i) => `W${i + 1}`)
+    const { container } = renderWithProvider(
+      <LineChart
+        categories={weeks}
+        series={[
+          { name: 'A', data: weeks.map((_, i) => 10 + i) },
+          { name: 'B', data: weeks.map((_, i) => 4 + i) },
+        ]}
+        referenceLines={[
+          { value: 14, label: 'Avg A', tone: 'neutral' },
+          { value: 10, label: 'Avg B', tone: 'warning' },
+          { value: 18, label: 'Target', tone: 'success' },
+        ]}
+      />,
+    )
+    for (const group of container.querySelectorAll('.recharts-reference-line')) {
+      expect(group.querySelector('rect')).toBeNull()
+    }
+  })
+
+  it('draw as a halo on the editor background at the line end, like the IDE', () => {
     const { container } = renderWithProvider(<LineChart categories={categories} series={series} referenceLines={[{ value: 20, label: 'Goal' }]} />)
     const text = [...container.querySelectorAll('text')].find(t => t.textContent === 'Goal')
     expect(text?.getAttribute('text-anchor')).toBe('end')
     expect(text?.getAttribute('font-size')).toBe('12')
-    const chip = text?.previousElementSibling
-    expect(chip?.tagName.toLowerCase()).toBe('rect')
-    expect(Number(chip?.getAttribute('x')) + Number(chip?.getAttribute('width'))).toBeCloseTo(Number(text?.getAttribute('x')))
+    expect(text?.getAttribute('paint-order')).toBe('stroke')
+    expect(Number(text?.getAttribute('stroke-width'))).toBeGreaterThanOrEqual(3)
+    expect(text?.previousElementSibling?.tagName.toLowerCase()).not.toBe('rect')
   })
 })
 
