@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+## [2.5.2]
+
+#### 2026-12-14
+
+##### Fixed
+- Reference-line label chips no longer draw an opaque rect over the plot; labels use a surface-colored text halo so multi-series lines stay visible at the chart edge.
+
 ## [2.5.1]
 
 #### 2026-12-14
