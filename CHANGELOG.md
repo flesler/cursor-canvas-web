@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [2.5.1]
+
+#### 2026-12-14
+
 ##### Fixed
 - Tone names (`success`, `danger`, `warning`, `info`, `neutral`, `added`, `deleted`, `renamed`) are Mantine theme colors, so a `library` patch can pass `color: 'warning'` and get the brand's tone. The static `toneHex` map always used Cursor colors, even on `--brand grok`.
 
